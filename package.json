@@ -5,14 +5,17 @@
   "scripts": {
     "build": "tsc && vite build web --outDir ../public --emptyOutDir",
     "start": "node dist/main.js",
-    "test": "node --test tests/*.test.cjs",
+    "test": "node --test tests/mission.test.cjs",
     "smoke": "node scripts/rehearsal.cjs",
     "train": "node scripts/train.cjs",
     "load": "node scripts/load.cjs",
     "field": "node scripts/field.cjs",
     "replay": "node scripts/replay.cjs",
     "evaluate": "node scripts/evaluate.cjs",
-    "check": "prettier --check src web scripts tests && tsc --noEmit"
+    "check": "prettier --check src web scripts tests && tsc --noEmit",
+    "test:all": "node --test --test-concurrency=1 tests/*.test.cjs",
+    "migrate": "node scripts/migrate.cjs",
+    "verify": "node scripts/verify.cjs"
   },
   "dependencies": {
     "@nestjs/common": "^11.2.16",
@@ -41,6 +44,7 @@
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^22.20.8",
+    "playwright": "^1.63.0",
     "prettier": "^3.10.3",
     "typescript": "^5.9.3",
     "vite": "^7.3.8"

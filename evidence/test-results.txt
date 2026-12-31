@@ -1,0 +1,244 @@
+
+> nereid-mission@1.0.0 test:all
+> node --test --test-concurrency=1 tests/*.test.cjs
+
+TAP version 13
+# Subtest: browser
+    # Subtest: pilot sends and relay resolves; other session updates within 10 s
+    ok 1 - pilot sends and relay resolves; other session updates within 10 s
+      ---
+      duration_ms: 6630.325179
+      type: 'test'
+      ...
+    # Subtest: direct link to a historical version disables commands
+    ok 2 - direct link to a historical version disables commands
+      ---
+      duration_ms: 442.582641
+      type: 'test'
+      ...
+    # Subtest: scientist reads evidence and the journal
+    ok 3 - scientist reads evidence and the journal
+      ---
+      duration_ms: 770.129375
+      type: 'test'
+      ...
+    1..3
+ok 1 - browser
+  ---
+  duration_ms: 8909.629301
+  type: 'suite'
+  ...
+# Subtest: surface starts empty
+ok 2 - surface starts empty
+  ---
+  duration_ms: 0.963535
+  type: 'test'
+  ...
+# Subtest: clock anchors map to 0 and 20000
+ok 3 - clock anchors map to 0 and 20000
+  ---
+  duration_ms: 0.133333
+  type: 'test'
+  ...
+# Subtest: clock conversion keeps full precision
+ok 4 - clock conversion keeps full precision
+  ---
+  duration_ms: 0.089867
+  type: 'test'
+  ...
+# Subtest: collection value counted once per packet
+ok 5 - collection value counted once per packet
+  ---
+  duration_ms: 0.139796
+  type: 'test'
+  ...
+# Subtest: incomplete collections list absent packets
+ok 6 - incomplete collections list absent packets
+  ---
+  duration_ms: 0.120909
+  type: 'test'
+  ...
+# Subtest: lost send spends energy and adds no copy
+ok 7 - lost send spends energy and adds no copy
+  ---
+  duration_ms: 0.288353
+  type: 'test'
+  ...
+# Subtest: sender keeps its copy
+ok 8 - sender keeps its copy
+  ---
+  duration_ms: 0.211742
+  type: 'test'
+  ...
+# Subtest: wait is free
+ok 9 - wait is free
+  ---
+  duration_ms: 0.096185
+  type: 'test'
+  ...
+# Subtest: only one packet in transit
+ok 10 - only one packet in transit
+  ---
+  duration_ms: 0.56077
+  type: 'test'
+  ...
+# Subtest: roles are enforced
+ok 11 - roles are enforced
+  ---
+  duration_ms: 0.242323
+  type: 'test'
+  ...
+# Subtest: foreign fields are rejected
+ok 12 - foreign fields are rejected
+  ---
+  duration_ms: 0.127692
+  type: 'test'
+  ...
+# Subtest: stale version conflicts
+ok 13 - stale version conflicts
+  ---
+  duration_ms: 0.067835
+  type: 'test'
+  ...
+# Subtest: invalid manifest is refused
+ok 14 - invalid manifest is refused
+  ---
+  duration_ms: 0.105546
+  type: 'test'
+  ...
+# Subtest: forecasts are probabilities
+ok 15 - forecasts are probabilities
+  ---
+  duration_ms: 0.09967
+  type: 'test'
+  ...
+# Subtest: planner state includes underwater copies
+ok 16 - planner state includes underwater copies
+  ---
+  duration_ms: 114.693662
+  type: 'test'
+  ...
+# Subtest: ties prefer lower cost
+ok 17 - ties prefer lower cost
+  ---
+  duration_ms: 125.107933
+  type: 'test'
+  ...
+# Subtest: policy is at least as good as the baseline
+ok 18 - policy is at least as good as the baseline
+  ---
+  duration_ms: 82.825671
+  type: 'test'
+  ...
+# Subtest: full enumeration agrees on Mirror Basin
+ok 19 - full enumeration agrees on Mirror Basin
+  ---
+  duration_ms: 3.435672
+  type: 'test'
+  ...
+# Subtest: full enumeration agrees on 20 seeded dives
+ok 20 - full enumeration agrees on 20 seeded dives
+  ---
+  duration_ms: 5.336915
+  type: 'test'
+  ...
+# Subtest: removing a contact never raises the optimum
+ok 21 - removing a contact never raises the optimum
+  ---
+  duration_ms: 145.649543
+  type: 'test'
+  ...
+# Subtest: missing recording is insufficient
+ok 22 - missing recording is insufficient
+  ---
+  duration_ms: 0.387305
+  type: 'test'
+  ...
+# Subtest: Janus Trench has a delayed fit using ordered distinct peaks
+ok 23 - Janus Trench has a delayed fit using ordered distinct peaks
+  ---
+  duration_ms: 0.470243
+  type: 'test'
+  ...
+# Subtest: Mirror Basin stays ambiguous
+ok 24 - Mirror Basin stays ambiguous
+  ---
+  duration_ms: 0.182529
+  type: 'test'
+  ...
+# Subtest: lost packet with no later path is reported
+ok 25 - lost packet with no later path is reported
+  ---
+  duration_ms: 0.157183
+  type: 'test'
+  ...
+# Subtest: service
+    # Subtest: 401 without a token
+    ok 1 - 401 without a token
+      ---
+      duration_ms: 4.310518
+      type: 'test'
+      ...
+    # Subtest: 403 for the wrong role
+    ok 2 - 403 for the wrong role
+      ---
+      duration_ms: 10.351209
+      type: 'test'
+      ...
+    # Subtest: 400 for unknown fields and malformed JSON
+    ok 3 - 400 for unknown fields and malformed JSON
+      ---
+      duration_ms: 4.887624
+      type: 'test'
+      ...
+    # Subtest: identical retry returns the original response once
+    ok 4 - identical retry returns the original response once
+      ---
+      duration_ms: 38.198658
+      type: 'test'
+      ...
+    # Subtest: reused key with a different meaning is 409
+    ok 5 - reused key with a different meaning is 409
+      ---
+      duration_ms: 9.128929
+      type: 'test'
+      ...
+    # Subtest: two commands on one version: exactly one wins, even with no prior row
+    ok 6 - two commands on one version: exactly one wins, even with no prior row
+      ---
+      duration_ms: 8.984395
+      type: 'test'
+      ...
+    # Subtest: history and live reads do not share a cache entry
+    ok 7 - history and live reads do not share a cache entry
+      ---
+      duration_ms: 14.502216
+      type: 'test'
+      ...
+    # Subtest: previews leave the journal unchanged
+    ok 8 - previews leave the journal unchanged
+      ---
+      duration_ms: 125.546028
+      type: 'test'
+      ...
+    # Subtest: journal refuses edits and the row lock waits are bounded
+    ok 9 - journal refuses edits and the row lock waits are bounded
+      ---
+      duration_ms: 327.313086
+      type: 'test'
+      ...
+    1..9
+ok 26 - service
+  ---
+  duration_ms: 1770.446028
+  type: 'suite'
+  ...
+1..26
+# tests 36
+# suites 2
+# pass 36
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11385.002424

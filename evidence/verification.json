@@ -1,0 +1,26 @@
+{
+  "input": "data/mirror.json (5 windows) + 50 generated dives, seeds 1-50",
+  "tolerance": 1e-9,
+  "mirror": {
+    "best": "TX",
+    "expected": 43.62695434293885,
+    "actions": [
+      {
+        "packet": "WAIT",
+        "cost": 0,
+        "expected": 32.52400829166679
+      },
+      {
+        "packet": "TX",
+        "cost": 1,
+        "expected": 43.62695434293885
+      },
+      {
+        "packet": "LOG",
+        "cost": 1,
+        "expected": 32.52400829166679
+      }
+    ]
+  },
+  "status": "all agree"
+}

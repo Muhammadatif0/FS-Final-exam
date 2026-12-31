@@ -1,0 +1,27 @@
+{
+  "dive": "first-dive",
+  "version": 7,
+  "phase": "Open",
+  "energy": 12,
+  "score": 12,
+  "verdict": "Insufficient",
+  "holdings": {
+    "Kite": [
+      "TX",
+      "LOG"
+    ],
+    "Bell": [
+      "B",
+      "ICE",
+      "TX"
+    ],
+    "Moth": [
+      "M",
+      "MAP"
+    ],
+    "Ice": [
+      "B"
+    ]
+  },
+  "divergence": null
+}

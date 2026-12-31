@@ -1,27 +1,111 @@
-const { login, request } = require("./rehearsal.cjs");
-async function run() {
-  const token = await login("scientist"),
-    samples = [];
-  let failed = 0;
+// 100 warm reads, then 1,000 operations from 20 clients: 880 reads and 120 decisions on 30 dives.
+const fs = require("node:fs");
+const { login } = require("./rehearsal.cjs");
+const base = process.env.BASE_URL || "http://127.0.0.1:3000";
+const run = process.env.RUN_ID || "load" + Date.now().toString(36);
+async function call(path, token, body) {
+  const t = performance.now();
+  try {
+    const r = await fetch(base + "/" + path, {
+      method: body ? "POST" : "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + token,
+      },
+      body: body && JSON.stringify(body),
+      signal: AbortSignal.timeout(5000),
+    });
+    await r.arrayBuffer();
+    return {
+      ok: r.ok,
+      status: r.status,
+      node: r.headers.get("x-node"),
+      ms: performance.now() - t,
+    };
+  } catch {
+    return { ok: false, status: 0, node: null, ms: performance.now() - t };
+  }
+}
+async function main() {
+  const pilot = await login("pilot"),
+    relay = await login("relay");
+  for (let i = 0; i < 100; i++) await call("api/dive/abyss", pilot);
+  const dives = Array.from({ length: 30 }, (_, d) => async () => {
+    const id = `${run}-${d}`,
+      out = [];
+    const steps = [
+      ["pilot", { action: "launch" }],
+      ["pilot", { action: "send", packet: "TX" }],
+      ["relay", { action: "resolve", outcome: "received" }],
+      ["pilot", { action: "wait" }],
+    ];
+    let version = 0;
+    for (const [who, cmd] of steps) {
+      const body = { ...cmd, key: `${id}-${version}`, version };
+      let r = await call(
+        "api/dive/" + id,
+        who === "pilot" ? pilot : relay,
+        body,
+      );
+      const retried = !r.ok && (r.status === 0 || r.status >= 500);
+      if (retried)
+        r = await call("api/dive/" + id, who === "pilot" ? pilot : relay, body);
+      out.push({ ...r, kind: "decision", key: body.key, dive: id, retried });
+      if (!r.ok) break;
+      version++;
+    }
+    return out;
+  });
+  const reads = Array.from({ length: 880 }, (_, i) => async () => [
+    { ...(await call(`api/dive/${run}-${i % 30}`, pilot)), kind: "read" },
+  ]);
+  const jobs = [];
+  for (let i = 0; i < reads.length; i++) {
+    if (i % 29 === 0 && dives.length) jobs.push(dives.shift());
+    jobs.push(reads[i]);
+  }
+  const results = [],
+    started = performance.now();
+  let next = 0;
   await Promise.all(
-    Array.from({ length: 10 }, async () => {
-      for (let n = 0; n < 30; n++) {
-        const t = performance.now();
-        try {
-          await request("api/dive/abyss", token);
-          samples.push(performance.now() - t);
-        } catch {
-          failed++;
-        }
-      }
+    Array.from({ length: 20 }, async () => {
+      while (next < jobs.length) results.push(...(await jobs[next++]()));
     }),
   );
-  samples.sort((a, b) => a - b);
-  console.log({
-    ok: samples.length,
-    failed,
-    p95ms: samples[Math.ceil(samples.length * 0.95) - 1],
-  });
-  if (failed) process.exitCode = 1;
+  const seconds = (performance.now() - started) / 1000;
+  const pct = (kind, p) => {
+    const a = results
+      .filter((r) => r.ok && (!kind || r.kind === kind))
+      .map((r) => r.ms)
+      .sort((x, y) => x - y);
+    return Number(a[Math.ceil(a.length * p) - 1]?.toFixed(1));
+  };
+  const byNode = {};
+  for (const r of results) byNode[r.node] = (byNode[r.node] || 0) + 1;
+  const report = {
+    run,
+    operations: results.length,
+    seconds: +seconds.toFixed(2),
+    perSecond: Math.round(results.length / seconds),
+    p50ms: pct(null, 0.5),
+    p95ms: pct(null, 0.95),
+    liveReadP95ms: pct("read", 0.95),
+    acceptedDecisions: results.filter((r) => r.kind === "decision" && r.ok)
+      .length,
+    failed: results.filter((r) => !r.ok).length,
+    retried: results.filter((r) => r.retried).length,
+    byNode,
+    acceptedKeys: results
+      .filter((r) => r.kind === "decision" && r.ok)
+      .map((r) => r.key),
+  };
+  fs.mkdirSync("evidence", { recursive: true });
+  fs.writeFileSync(
+    `evidence/${process.env.LABEL || "load"}.json`,
+    JSON.stringify({ ...report, results }, null, 1),
+  );
+  console.log(
+    JSON.stringify({ ...report, acceptedKeys: report.acceptedKeys.length }),
+  );
 }
-run();
+main();

@@ -1,3 +1,5 @@
+> See OPERATIONS.md for the current launch, test and evidence commands and docs/241929_Report.pdf for status.
+
 # NEREID | CS-301L
 
 Use the final examination paper as the operating agreement. The ocean, vehicles, signals and link history are fictional. Import this directory into a private repository and retain the baseline revision.

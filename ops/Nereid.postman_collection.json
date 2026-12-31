@@ -137,6 +137,91 @@
           }
         ]
       }
+    },
+    {
+      "name": "Advice preview",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/dive/{{dive}}/advice?window=W8&p=0",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Decision tree",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/dive/{{dive}}/tree",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Forecast comparison",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/dive/{{dive}}/compare",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Analysis without M",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/dive/{{dive}}/analysis?omit=M",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Evidence package",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/dive/{{dive}}/package",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      }
     }
   ],
   "variable": [

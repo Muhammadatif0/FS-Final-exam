@@ -8,3 +8,4 @@ coverage
 *.log
 
 exports/
+e2e.sqlite

@@ -1,0 +1,13 @@
+groups:
+  - name: nereid
+    rules:
+      - alert: RedundancyLost
+        expr: sum(up{job="nereid"}) < 2
+        for: 30s
+        labels: {severity: warning}
+        annotations: {summary: "Fewer than two API replicas are scrapeable"}
+      - alert: ConsoleSlow
+        expr: histogram_quantile(0.95, sum by (le) (rate(nereid_http_seconds_bucket[5m]))) > 0.5
+        for: 2m
+        labels: {severity: warning}
+        annotations: {summary: "p95 latency above 500 ms"}

@@ -1,0 +1,1205 @@
+{
+  "dive": "passage",
+  "version": 11,
+  "release": "local",
+  "catalogue": "b801b8ef56e7",
+  "manifest": {
+    "name": "Mirror Basin",
+    "energy": 8,
+    "speed": 1500,
+    "clocks": {
+      "Kite": [
+        1800,
+        21840
+      ],
+      "Bell": [
+        -3300,
+        16640
+      ],
+      "Moth": [
+        650,
+        20730
+      ]
+    },
+    "nodes": {
+      "Kite": [
+        0,
+        0
+      ],
+      "Bell": [
+        1200,
+        0
+      ],
+      "Moth": [
+        0,
+        1200
+      ],
+      "Ice": [
+        1200,
+        1200
+      ]
+    },
+    "grid": [
+      300,
+      600,
+      900,
+      1200,
+      1500
+    ],
+    "delays": [
+      0,
+      160,
+      320,
+      480
+    ],
+    "tolerance": 12,
+    "packets": [
+      {
+        "id": "TX",
+        "source": "Kite",
+        "value": 10,
+        "peaks": [
+          11820,
+          12221,
+          12922
+        ]
+      },
+      {
+        "id": "B",
+        "source": "Bell",
+        "value": 12,
+        "peaks": [
+          8147,
+          8277,
+          8545,
+          8675,
+          9243,
+          9373
+        ]
+      },
+      {
+        "id": "M",
+        "source": "Moth",
+        "value": 12,
+        "peaks": [
+          11609,
+          12011,
+          12308,
+          12709,
+          12713,
+          13412
+        ]
+      },
+      {
+        "id": "MAP",
+        "source": "Moth",
+        "value": 9
+      },
+      {
+        "id": "ICE",
+        "source": "Bell",
+        "value": 8
+      },
+      {
+        "id": "LOG",
+        "source": "Kite",
+        "value": 7
+      }
+    ],
+    "windows": [
+      {
+        "id": "R1",
+        "sender": "Kite",
+        "receiver": "Bell",
+        "cost": 1,
+        "noise": 15,
+        "range": 6,
+        "turbulence": 10
+      },
+      {
+        "id": "R2",
+        "sender": "Bell",
+        "receiver": "Ice",
+        "cost": 2,
+        "noise": 17,
+        "range": 10,
+        "turbulence": 44
+      },
+      {
+        "id": "R3",
+        "sender": "Moth",
+        "receiver": "Ice",
+        "cost": 3,
+        "noise": 61,
+        "range": 20,
+        "turbulence": 23
+      },
+      {
+        "id": "R4",
+        "sender": "Bell",
+        "receiver": "Ice",
+        "cost": 2,
+        "noise": 32,
+        "range": 14,
+        "turbulence": 40
+      },
+      {
+        "id": "R5",
+        "sender": "Bell",
+        "receiver": "Ice",
+        "cost": 2,
+        "noise": 28,
+        "range": 14,
+        "turbulence": 36
+      }
+    ],
+    "sets": [
+      {
+        "id": "Trace",
+        "requires": [
+          "TX",
+          "B",
+          "M"
+        ],
+        "bonus": 38
+      },
+      {
+        "id": "Terrain",
+        "requires": [
+          "MAP",
+          "ICE"
+        ],
+        "bonus": 18
+      },
+      {
+        "id": "Provenance",
+        "requires": [
+          "TX",
+          "LOG"
+        ],
+        "bonus": 11
+      }
+    ]
+  },
+  "model": {
+    "kind": "logistic",
+    "w": [
+      5.069008873094163,
+      -3.988300141992359,
+      -1.65388632917357,
+      -2.5753844879578502
+    ],
+    "rangeScale": 25,
+    "version": "logistic-2",
+    "features": [
+      "bias",
+      "noise/100",
+      "turbulence/100",
+      "range/25"
+    ],
+    "baseRate": 0.6479166666666667,
+    "development": {
+      "constant": 0.2391500000000007,
+      "logistic": 0.1866266821862526,
+      "table": 0.19639912561946435
+    },
+    "fitBatches": "1-90",
+    "trainingRows": 1440,
+    "dataRevision": "f8461f219bd70092",
+    "command": "npm run build && npm run train",
+    "alternatives": {
+      "constant": {
+        "kind": "constant",
+        "constant": 0.6479166666666667
+      },
+      "logistic": {
+        "kind": "logistic",
+        "w": [
+          5.069008873094163,
+          -3.988300141992359,
+          -1.65388632917357,
+          -2.5753844879578502
+        ],
+        "rangeScale": 25
+      },
+      "table": {
+        "kind": "table",
+        "table": {
+          "0-0-1": 0.8768817204301075,
+          "3-0-0": 0.6496527777777777,
+          "1-2-2": 0.5041666666666667,
+          "2-2-1": 0.4675595238095238,
+          "2-0-1": 0.6702614379084968,
+          "1-0-1": 0.8579861111111112,
+          "3-2-2": 0.16244444444444445,
+          "3-2-0": 0.5133986928104575,
+          "1-0-2": 0.6833333333333333,
+          "1-1-0": 0.8295833333333335,
+          "3-0-2": 0.39971264367816095,
+          "2-1-1": 0.7361788617886179,
+          "0-0-2": 0.9055555555555557,
+          "0-1-2": 0.7256172839506173,
+          "3-1-2": 0.20407407407407407,
+          "0-0-0": 0.9436666666666668,
+          "3-1-0": 0.5883647798742139,
+          "1-1-2": 0.6142276422764228,
+          "1-2-0": 0.8404761904761906,
+          "1-0-0": 0.8961309523809524,
+          "2-2-0": 0.7314393939393941,
+          "2-0-2": 0.6040740740740741,
+          "3-2-1": 0.27902298850574714,
+          "3-1-1": 0.5268939393939394,
+          "0-2-1": 0.8608843537414966,
+          "2-1-0": 0.7236666666666668,
+          "0-2-2": 0.7441358024691359,
+          "0-1-0": 0.9055555555555557,
+          "2-1-2": 0.4918803418803419,
+          "1-2-1": 0.5950757575757576,
+          "2-0-0": 0.7770440251572328,
+          "2-2-2": 0.46623931623931625,
+          "1-1-1": 0.6806306306306307,
+          "0-1-1": 0.9017006802721089,
+          "3-0-1": 0.46073446327683615,
+          "0-2-0": 0.9295833333333334
+        },
+        "prior": 0.6479166666666667
+      }
+    }
+  },
+  "phase": "Published",
+  "holdings": {
+    "Kite": [
+      "TX",
+      "LOG"
+    ],
+    "Bell": [
+      "B",
+      "ICE",
+      "TX"
+    ],
+    "Moth": [
+      "M",
+      "MAP"
+    ],
+    "Ice": [
+      "B",
+      "M",
+      "TX"
+    ]
+  },
+  "energy": 0,
+  "receipts": [
+    {
+      "window": "R1",
+      "packet": "TX",
+      "result": "received"
+    },
+    {
+      "window": "R2",
+      "packet": "B",
+      "result": "received"
+    },
+    {
+      "window": "R3",
+      "packet": "M",
+      "result": "received"
+    },
+    {
+      "window": "R4",
+      "packet": "TX",
+      "result": "received"
+    },
+    {
+      "window": "R5",
+      "packet": "",
+      "result": "skipped"
+    }
+  ],
+  "score": {
+    "base": 34,
+    "bonuses": [
+      {
+        "id": "Trace",
+        "points": 38,
+        "absent": []
+      },
+      {
+        "id": "Terrain",
+        "points": 0,
+        "absent": [
+          "MAP",
+          "ICE"
+        ]
+      },
+      {
+        "id": "Provenance",
+        "points": 0,
+        "absent": [
+          "LOG"
+        ]
+      }
+    ],
+    "total": 72
+  },
+  "missing": [
+    {
+      "packet": "MAP",
+      "heldBy": [
+        "Moth"
+      ],
+      "canStillReachIce": false
+    },
+    {
+      "packet": "ICE",
+      "heldBy": [
+        "Bell"
+      ],
+      "canStillReachIce": false
+    },
+    {
+      "packet": "LOG",
+      "heldBy": [
+        "Kite"
+      ],
+      "canStillReachIce": false
+    }
+  ],
+  "science": {
+    "readings": [
+      {
+        "id": "TX",
+        "node": "Kite",
+        "raw": [
+          11820,
+          12221,
+          12922
+        ],
+        "times": [
+          10000,
+          10400.199600798403,
+          11099.800399201597
+        ]
+      },
+      {
+        "id": "B",
+        "node": "Bell",
+        "raw": [
+          8147,
+          8277,
+          8545,
+          8675,
+          9243,
+          9373
+        ],
+        "times": [
+          11481.444332998997,
+          11611.83550651956,
+          11880.641925777332,
+          12011.033099297894,
+          12580.74222668004,
+          12711.133400200602
+        ]
+      },
+      {
+        "id": "M",
+        "node": "Moth",
+        "raw": [
+          11609,
+          12011,
+          12308,
+          12709,
+          12713,
+          13412
+        ],
+        "times": [
+          10915.338645418327,
+          11315.737051792828,
+          11611.553784860558,
+          12010.956175298805,
+          12014.940239043824,
+          12711.155378486055
+        ]
+      }
+    ],
+    "fits": [
+      {
+        "x": 300,
+        "y": 900,
+        "delay": 0,
+        "rms": 0.31383634507329705,
+        "records": [
+          {
+            "id": "B",
+            "node": "Bell",
+            "matches": [
+              {
+                "peak": 1,
+                "target": 11480.983669457533,
+                "observed": 11481.444332998997,
+                "residual": 0.4606635414638731
+              },
+              {
+                "peak": 3,
+                "target": 11881.183270255937,
+                "observed": 11880.641925777332,
+                "residual": -0.5413444786045147
+              },
+              {
+                "peak": 5,
+                "target": 12580.78406865913,
+                "observed": 12580.74222668004,
+                "residual": -0.04184197908944043
+              }
+            ]
+          },
+          {
+            "id": "M",
+            "node": "Moth",
+            "matches": [
+              {
+                "peak": 1,
+                "target": 10915.298244508294,
+                "observed": 10915.338645418327,
+                "residual": 0.04040091003298585
+              },
+              {
+                "peak": 2,
+                "target": 11315.497845306698,
+                "observed": 11315.737051792828,
+                "residual": 0.23920648613056983
+              },
+              {
+                "peak": 5,
+                "target": 12015.09864370989,
+                "observed": 12014.940239043824,
+                "residual": -0.15840466606641712
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "x": 600,
+        "y": 600,
+        "delay": 480,
+        "rms": 0.39096806820168634,
+        "records": [
+          {
+            "id": "B",
+            "node": "Bell",
+            "matches": [
+              {
+                "peak": 2,
+                "target": 11611.370849898476,
+                "observed": 11611.83550651956,
+                "residual": 0.46465662108312245
+              },
+              {
+                "peak": 4,
+                "target": 12011.57045069688,
+                "observed": 12011.033099297894,
+                "residual": -0.5373513989852654
+              },
+              {
+                "peak": 6,
+                "target": 12711.171249100073,
+                "observed": 12711.133400200602,
+                "residual": -0.0378488994701911
+              }
+            ]
+          },
+          {
+            "id": "M",
+            "node": "Moth",
+            "matches": [
+              {
+                "peak": 3,
+                "target": 11611.370849898476,
+                "observed": 11611.553784860558,
+                "residual": 0.18293496208207216
+              },
+              {
+                "peak": 4,
+                "target": 12011.57045069688,
+                "observed": 12010.956175298805,
+                "residual": -0.6142753980748239
+              },
+              {
+                "peak": 6,
+                "target": 12711.171249100073,
+                "observed": 12711.155378486055,
+                "residual": -0.01587061401733081
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "verdict": "Ambiguous",
+    "absent": [],
+    "uncertainty": {
+      "x": [
+        300,
+        600
+      ],
+      "y": [
+        600,
+        900
+      ],
+      "delay": [
+        0,
+        480
+      ]
+    }
+  },
+  "trace": [
+    {
+      "version": 2,
+      "window": "R1",
+      "operator": "pilot",
+      "chosen": "TX",
+      "recommended": "TX",
+      "forecast": 0.9755717376517274,
+      "result": "received",
+      "receiptVersion": 3
+    },
+    {
+      "version": 4,
+      "window": "R2",
+      "operator": "pilot",
+      "chosen": "B",
+      "recommended": "B",
+      "forecast": 0.9329638275437916,
+      "result": "received",
+      "receiptVersion": 5
+    },
+    {
+      "version": 6,
+      "window": "R3",
+      "operator": "pilot",
+      "chosen": "M",
+      "recommended": "M",
+      "forecast": 0.548706141959811,
+      "result": "received",
+      "receiptVersion": 7
+    },
+    {
+      "version": 8,
+      "window": "R4",
+      "operator": "pilot",
+      "chosen": "TX",
+      "recommended": "WAIT",
+      "forecast": null,
+      "result": "received",
+      "receiptVersion": 9
+    },
+    {
+      "version": 10,
+      "window": "R5",
+      "operator": "pilot",
+      "chosen": "WAIT",
+      "recommended": "WAIT",
+      "forecast": null,
+      "result": "skipped",
+      "receiptVersion": null
+    }
+  ],
+  "events": [
+    {
+      "seq": 1,
+      "dive": "passage",
+      "version": 1,
+      "actor": "pilot",
+      "key": "8943356c-907b-4157-a414-ec87673e7781",
+      "command": {
+        "key": "8943356c-907b-4157-a414-ec87673e7781",
+        "version": 0,
+        "action": "launch"
+      },
+      "snapshot": {
+        "copies": {
+          "Kite": [
+            "TX",
+            "LOG"
+          ],
+          "Bell": [
+            "B",
+            "ICE"
+          ],
+          "Moth": [
+            "M",
+            "MAP"
+          ],
+          "Ice": []
+        },
+        "step": 0,
+        "energy": 8,
+        "phase": "Open",
+        "version": 1,
+        "pending": "",
+        "receipts": []
+      },
+      "catalogue": "b801b8ef56e7",
+      "model": "logistic-2",
+      "at": "2026-12-31T09:52:06.062Z"
+    },
+    {
+      "seq": 2,
+      "dive": "passage",
+      "version": 2,
+      "actor": "pilot",
+      "key": "2f686522-d145-465e-bb4c-98d13e84620f",
+      "command": {
+        "key": "2f686522-d145-465e-bb4c-98d13e84620f",
+        "version": 1,
+        "action": "send",
+        "packet": "TX"
+      },
+      "snapshot": {
+        "copies": {
+          "Kite": [
+            "TX",
+            "LOG"
+          ],
+          "Bell": [
+            "B",
+            "ICE"
+          ],
+          "Moth": [
+            "M",
+            "MAP"
+          ],
+          "Ice": []
+        },
+        "step": 0,
+        "energy": 8,
+        "phase": "InTransit",
+        "version": 2,
+        "pending": "TX",
+        "receipts": []
+      },
+      "catalogue": "b801b8ef56e7",
+      "model": "logistic-2",
+      "at": "2026-12-31T09:52:06.069Z"
+    },
+    {
+      "seq": 3,
+      "dive": "passage",
+      "version": 3,
+      "actor": "relay",
+      "key": "4ef9f44c-2066-4aa5-82cc-3ec36bcf344f",
+      "command": {
+        "key": "4ef9f44c-2066-4aa5-82cc-3ec36bcf344f",
+        "version": 2,
+        "action": "resolve",
+        "outcome": "received"
+      },
+      "snapshot": {
+        "copies": {
+          "Kite": [
+            "TX",
+            "LOG"
+          ],
+          "Bell": [
+            "B",
+            "ICE",
+            "TX"
+          ],
+          "Moth": [
+            "M",
+            "MAP"
+          ],
+          "Ice": []
+        },
+        "step": 1,
+        "energy": 7,
+        "phase": "Open",
+        "version": 3,
+        "pending": "",
+        "receipts": [
+          {
+            "window": "R1",
+            "packet": "TX",
+            "result": "received"
+          }
+        ]
+      },
+      "catalogue": "b801b8ef56e7",
+      "model": "logistic-2",
+      "at": "2026-12-31T09:52:06.073Z"
+    },
+    {
+      "seq": 4,
+      "dive": "passage",
+      "version": 4,
+      "actor": "pilot",
+      "key": "5dde9a85-4db3-421c-80d5-c8dfc38ffd25",
+      "command": {
+        "key": "5dde9a85-4db3-421c-80d5-c8dfc38ffd25",
+        "version": 3,
+        "action": "send",
+        "packet": "B"
+      },
+      "snapshot": {
+        "copies": {
+          "Kite": [
+            "TX",
+            "LOG"
+          ],
+          "Bell": [
+            "B",
+            "ICE",
+            "TX"
+          ],
+          "Moth": [
+            "M",
+            "MAP"
+          ],
+          "Ice": []
+        },
+        "step": 1,
+        "energy": 7,
+        "phase": "InTransit",
+        "version": 4,
+        "pending": "B",
+        "receipts": [
+          {
+            "window": "R1",
+            "packet": "TX",
+            "result": "received"
+          }
+        ]
+      },
+      "catalogue": "b801b8ef56e7",
+      "model": "logistic-2",
+      "at": "2026-12-31T09:52:06.078Z"
+    },
+    {
+      "seq": 5,
+      "dive": "passage",
+      "version": 5,
+      "actor": "relay",
+      "key": "72275c67-6750-4ac1-b62f-9dc081e19a89",
+      "command": {
+        "key": "72275c67-6750-4ac1-b62f-9dc081e19a89",
+        "version": 4,
+        "action": "resolve",
+        "outcome": "received"
+      },
+      "snapshot": {
+        "copies": {
+          "Kite": [
+            "TX",
+            "LOG"
+          ],
+          "Bell": [
+            "B",
+            "ICE",
+            "TX"
+          ],
+          "Moth": [
+            "M",
+            "MAP"
+          ],
+          "Ice": [
+            "B"
+          ]
+        },
+        "step": 2,
+        "energy": 5,
+        "phase": "Open",
+        "version": 5,
+        "pending": "",
+        "receipts": [
+          {
+            "window": "R1",
+            "packet": "TX",
+            "result": "received"
+          },
+          {
+            "window": "R2",
+            "packet": "B",
+            "result": "received"
+          }
+        ]
+      },
+      "catalogue": "b801b8ef56e7",
+      "model": "logistic-2",
+      "at": "2026-12-31T09:52:06.082Z"
+    },
+    {
+      "seq": 6,
+      "dive": "passage",
+      "version": 6,
+      "actor": "pilot",
+      "key": "1f95a00d-e01e-4f20-8b6f-aeac02e72e40",
+      "command": {
+        "key": "1f95a00d-e01e-4f20-8b6f-aeac02e72e40",
+        "version": 5,
+        "action": "send",
+        "packet": "M"
+      },
+      "snapshot": {
+        "copies": {
+          "Kite": [
+            "TX",
+            "LOG"
+          ],
+          "Bell": [
+            "B",
+            "ICE",
+            "TX"
+          ],
+          "Moth": [
+            "M",
+            "MAP"
+          ],
+          "Ice": [
+            "B"
+          ]
+        },
+        "step": 2,
+        "energy": 5,
+        "phase": "InTransit",
+        "version": 6,
+        "pending": "M",
+        "receipts": [
+          {
+            "window": "R1",
+            "packet": "TX",
+            "result": "received"
+          },
+          {
+            "window": "R2",
+            "packet": "B",
+            "result": "received"
+          }
+        ]
+      },
+      "catalogue": "b801b8ef56e7",
+      "model": "logistic-2",
+      "at": "2026-12-31T09:52:06.086Z"
+    },
+    {
+      "seq": 7,
+      "dive": "passage",
+      "version": 7,
+      "actor": "relay",
+      "key": "4762a477-369a-44b2-8109-a212f95240af",
+      "command": {
+        "key": "4762a477-369a-44b2-8109-a212f95240af",
+        "version": 6,
+        "action": "resolve",
+        "outcome": "received"
+      },
+      "snapshot": {
+        "copies": {
+          "Kite": [
+            "TX",
+            "LOG"
+          ],
+          "Bell": [
+            "B",
+            "ICE",
+            "TX"
+          ],
+          "Moth": [
+            "M",
+            "MAP"
+          ],
+          "Ice": [
+            "B",
+            "M"
+          ]
+        },
+        "step": 3,
+        "energy": 2,
+        "phase": "Open",
+        "version": 7,
+        "pending": "",
+        "receipts": [
+          {
+            "window": "R1",
+            "packet": "TX",
+            "result": "received"
+          },
+          {
+            "window": "R2",
+            "packet": "B",
+            "result": "received"
+          },
+          {
+            "window": "R3",
+            "packet": "M",
+            "result": "received"
+          }
+        ]
+      },
+      "catalogue": "b801b8ef56e7",
+      "model": "logistic-2",
+      "at": "2026-12-31T09:52:06.090Z"
+    },
+    {
+      "seq": 8,
+      "dive": "passage",
+      "version": 8,
+      "actor": "pilot",
+      "key": "88817cd1-5a33-40e1-92c3-f5fc79714a8c",
+      "command": {
+        "key": "88817cd1-5a33-40e1-92c3-f5fc79714a8c",
+        "version": 7,
+        "action": "send",
+        "packet": "TX"
+      },
+      "snapshot": {
+        "copies": {
+          "Kite": [
+            "TX",
+            "LOG"
+          ],
+          "Bell": [
+            "B",
+            "ICE",
+            "TX"
+          ],
+          "Moth": [
+            "M",
+            "MAP"
+          ],
+          "Ice": [
+            "B",
+            "M"
+          ]
+        },
+        "step": 3,
+        "energy": 2,
+        "phase": "InTransit",
+        "version": 8,
+        "pending": "TX",
+        "receipts": [
+          {
+            "window": "R1",
+            "packet": "TX",
+            "result": "received"
+          },
+          {
+            "window": "R2",
+            "packet": "B",
+            "result": "received"
+          },
+          {
+            "window": "R3",
+            "packet": "M",
+            "result": "received"
+          }
+        ]
+      },
+      "catalogue": "b801b8ef56e7",
+      "model": "logistic-2",
+      "at": "2026-12-31T09:52:06.097Z"
+    },
+    {
+      "seq": 9,
+      "dive": "passage",
+      "version": 9,
+      "actor": "relay",
+      "key": "77e56d96-619d-451d-9cb8-9a2871d408c7",
+      "command": {
+        "key": "77e56d96-619d-451d-9cb8-9a2871d408c7",
+        "version": 8,
+        "action": "resolve",
+        "outcome": "received"
+      },
+      "snapshot": {
+        "copies": {
+          "Kite": [
+            "TX",
+            "LOG"
+          ],
+          "Bell": [
+            "B",
+            "ICE",
+            "TX"
+          ],
+          "Moth": [
+            "M",
+            "MAP"
+          ],
+          "Ice": [
+            "B",
+            "M",
+            "TX"
+          ]
+        },
+        "step": 4,
+        "energy": 0,
+        "phase": "Open",
+        "version": 9,
+        "pending": "",
+        "receipts": [
+          {
+            "window": "R1",
+            "packet": "TX",
+            "result": "received"
+          },
+          {
+            "window": "R2",
+            "packet": "B",
+            "result": "received"
+          },
+          {
+            "window": "R3",
+            "packet": "M",
+            "result": "received"
+          },
+          {
+            "window": "R4",
+            "packet": "TX",
+            "result": "received"
+          }
+        ]
+      },
+      "catalogue": "b801b8ef56e7",
+      "model": "logistic-2",
+      "at": "2026-12-31T09:52:06.100Z"
+    },
+    {
+      "seq": 10,
+      "dive": "passage",
+      "version": 10,
+      "actor": "pilot",
+      "key": "d96c1636-474c-4330-b87b-b5507e9b9700",
+      "command": {
+        "key": "d96c1636-474c-4330-b87b-b5507e9b9700",
+        "version": 9,
+        "action": "wait"
+      },
+      "snapshot": {
+        "copies": {
+          "Kite": [
+            "TX",
+            "LOG"
+          ],
+          "Bell": [
+            "B",
+            "ICE",
+            "TX"
+          ],
+          "Moth": [
+            "M",
+            "MAP"
+          ],
+          "Ice": [
+            "B",
+            "M",
+            "TX"
+          ]
+        },
+        "step": 5,
+        "energy": 0,
+        "phase": "Review",
+        "version": 10,
+        "pending": "",
+        "receipts": [
+          {
+            "window": "R1",
+            "packet": "TX",
+            "result": "received"
+          },
+          {
+            "window": "R2",
+            "packet": "B",
+            "result": "received"
+          },
+          {
+            "window": "R3",
+            "packet": "M",
+            "result": "received"
+          },
+          {
+            "window": "R4",
+            "packet": "TX",
+            "result": "received"
+          },
+          {
+            "window": "R5",
+            "packet": "",
+            "result": "skipped"
+          }
+        ]
+      },
+      "catalogue": "b801b8ef56e7",
+      "model": "logistic-2",
+      "at": "2026-12-31T09:52:06.104Z"
+    },
+    {
+      "seq": 11,
+      "dive": "passage",
+      "version": 11,
+      "actor": "scientist",
+      "key": "11ab62ae-3045-40d8-9a33-1be285d9f8de",
+      "command": {
+        "key": "11ab62ae-3045-40d8-9a33-1be285d9f8de",
+        "version": 10,
+        "action": "publish"
+      },
+      "snapshot": {
+        "copies": {
+          "Kite": [
+            "TX",
+            "LOG"
+          ],
+          "Bell": [
+            "B",
+            "ICE",
+            "TX"
+          ],
+          "Moth": [
+            "M",
+            "MAP"
+          ],
+          "Ice": [
+            "B",
+            "M",
+            "TX"
+          ]
+        },
+        "step": 5,
+        "energy": 0,
+        "phase": "Published",
+        "version": 11,
+        "pending": "",
+        "receipts": [
+          {
+            "window": "R1",
+            "packet": "TX",
+            "result": "received"
+          },
+          {
+            "window": "R2",
+            "packet": "B",
+            "result": "received"
+          },
+          {
+            "window": "R3",
+            "packet": "M",
+            "result": "received"
+          },
+          {
+            "window": "R4",
+            "packet": "TX",
+            "result": "received"
+          },
+          {
+            "window": "R5",
+            "packet": "",
+            "result": "skipped"
+          }
+        ]
+      },
+      "catalogue": "b801b8ef56e7",
+      "model": "logistic-2",
+      "at": "2026-12-31T09:52:06.108Z"
+    }
+  ]
+}

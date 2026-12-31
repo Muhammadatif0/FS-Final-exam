@@ -1,0 +1,22 @@
+{
+  "cold": {
+    "version": 1,
+    "ms": 7.9
+  },
+  "warm": {
+    "version": 1,
+    "ms": 3.1
+  },
+  "afterDecision": {
+    "version": 2,
+    "ms": 3.2
+  },
+  "redisDown": {
+    "version": 2,
+    "ms": 2.5
+  },
+  "decisionWithRedisDown": {
+    "version": 3,
+    "ms": 3
+  }
+}

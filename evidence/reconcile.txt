@@ -1,0 +1,2 @@
+healthy: acknowledged=120 journal=120 missing_from_journal=0 unacknowledged_in_journal=0 duplicates=0
+lost: acknowledged=120 journal=120 missing_from_journal=0 unacknowledged_in_journal=0 duplicates=0

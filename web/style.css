@@ -155,3 +155,86 @@ h3 {
     print-color-adjust: exact;
   }
 }
+.status {
+  display: inline-block;
+  border: 1px solid currentColor;
+  border-radius: 0.4em;
+  padding: 0.15em 0.6em;
+  margin: 0.2rem;
+}
+.status-ok {
+  color: #7de3d1;
+}
+.status-offline,
+.status-error {
+  color: #ffbc89;
+  border-style: double;
+  border-width: 3px;
+}
+.status-pending {
+  color: #ffd98a;
+  border-style: dashed;
+}
+.status-preview {
+  color: #c7b6ff;
+  border-style: dotted;
+  border-width: 2px;
+}
+.row > * {
+  min-width: 0;
+}
+figcaption {
+  font-size: 0.85rem;
+}
+fieldset {
+  border: 1px dotted #6b7f99;
+  border-radius: 8px;
+  padding: 0.6rem;
+  margin: 0.8rem 0;
+}
+legend {
+  font-size: 1rem;
+}
+.tree {
+  padding-left: 1rem;
+  list-style: none;
+}
+.branch {
+  border-left: 2px solid #48617a;
+  padding-left: 0.7rem;
+}
+.grid {
+  max-width: 340px;
+}
+table {
+  color: inherit;
+}
+.export {
+  margin-left: 0.8rem;
+}
+@media (max-width: 480px) {
+  h1 {
+    font-size: 3.5rem;
+  }
+  header form {
+    order: 3;
+    width: 100%;
+  }
+  .panel button {
+    width: 100%;
+    padding: 0.8em;
+  }
+}
+@media print {
+  figcaption,
+  article p {
+    color: black;
+  }
+  table,
+  ol {
+    display: none;
+  }
+  article {
+    border: 0;
+  }
+}

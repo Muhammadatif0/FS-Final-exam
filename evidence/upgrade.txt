@@ -1,0 +1,41 @@
+before:
+                     Table "public.dive"
+ Column |       Type        | Collation | Nullable | Default 
+--------+-------------------+-----------+----------+---------
+ id     | character varying |           | not null | 
+ state  | text              |           | not null | 
+Indexes:
+    "dive_pkey" PRIMARY KEY, btree (id)
+Referenced by:
+    TABLE "decision" CONSTRAINT "decision_dive_fkey" FOREIGN KEY (dive) REFERENCES dive(id)
+
+Applied: [ 'Baseline1700000000001', 'Evidence1700000000002' ]
+after:
+    id    | version 
+----------+---------
+ old-dive |       1
+(1 row)
+
+                                   Table "public.decision"
+  Column   |       Type        | Collation | Nullable |                Default                
+-----------+-------------------+-----------+----------+---------------------------------------
+ seq       | integer           |           | not null | nextval('decision_seq_seq'::regclass)
+ dive      | character varying |           | not null | 
+ version   | integer           |           | not null | 
+ actor     | character varying |           | not null | 
+ key       | character varying |           | not null | 
+ command   | text              |           | not null | 
+ snapshot  | text              |           | not null | 
+ at        | character varying |           | not null | 
+ response  | text              |           |          | 
+ catalogue | character varying |           |          | 
+ model     | character varying |           |          | 
+Indexes:
+    "decision_pkey" PRIMARY KEY, btree (seq)
+    "decision_dive_key_key" UNIQUE CONSTRAINT, btree (dive, key)
+    "decision_dive_version_key" UNIQUE CONSTRAINT, btree (dive, version)
+Foreign-key constraints:
+    "decision_dive_fkey" FOREIGN KEY (dive) REFERENCES dive(id)
+Triggers:
+    decision_append_only BEFORE DELETE OR UPDATE ON decision FOR EACH ROW EXECUTE FUNCTION journal_is_append_only()
+

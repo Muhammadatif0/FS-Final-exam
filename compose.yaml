@@ -5,6 +5,7 @@ x-api: &api
     DATABASE_URL: postgres://ocean:${DB_PASSWORD:?}@db:5432/ocean
     REDIS_URL: redis://cache:6379
     JWT_SECRET: ${JWT_SECRET:?}
+    RELEASE_ID: ${RELEASE_ID:-local}
     PILOT_PASSWORD: ${PILOT_PASSWORD:?}
     RELAY_PASSWORD: ${RELAY_PASSWORD:?}
     SCIENTIST_PASSWORD: ${SCIENTIST_PASSWORD:?}
@@ -13,6 +14,8 @@ x-api: &api
       condition: service_healthy
     cache:
       condition: service_started
+    migrate:
+      condition: service_completed_successfully
   healthcheck:
     test: ["CMD","node","-e","fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1))"]
     interval: 5s
@@ -27,15 +30,26 @@ services:
       POSTGRES_DB: ocean
     volumes:
       - pg:/var/lib/postgresql/data
-      - ./ops/schema.sql:/docker-entrypoint-initdb.d/01.sql:ro
     healthcheck:
       test: ["CMD-SHELL","pg_isready -U ocean -d ocean -h 127.0.0.1"]
       interval: 3s
       retries: 30
   cache:
     image: redis:7-alpine
-  east: *api
-  west: *api
+  migrate:
+    image: ${IMAGE:-nereid:local}
+    build: .
+    command: ["node","scripts/migrate.cjs"]
+    environment:
+      DATABASE_URL: postgres://ocean:${DB_PASSWORD:?}@db:5432/ocean
+    depends_on:
+      db: {condition: service_healthy}
+  east:
+    <<: *api
+    hostname: east
+  west:
+    <<: *api
+    hostname: west
   edge:
     image: nginx:alpine
     ports: ["127.0.0.1:8080:80"]
@@ -45,7 +59,7 @@ services:
       west: {condition: service_healthy}
   prometheus:
     image: prom/prometheus:v3.5.0
-    volumes: ["./ops/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    volumes: ["./ops/prometheus.yml:/etc/prometheus/prometheus.yml:ro", "./ops/alerts.yml:/etc/prometheus/alerts.yml:ro"]
     ports: ["127.0.0.1:9090:9090"]
   grafana:
     image: grafana/grafana:12.1.0

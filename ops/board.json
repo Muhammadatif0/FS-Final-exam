@@ -103,7 +103,7 @@
       },
       "targets": [
         {
-          "expr": "up{dive=\"nereid\"}",
+          "expr": "up{job=\"nereid\"}",
           "refId": "A"
         }
       ]
@@ -124,7 +124,70 @@
       },
       "targets": [
         {
-          "expr": "process_resident_memory_bytes{dive=\"nereid\"}",
+          "expr": "process_resident_memory_bytes{job=\"nereid\"}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "id": 7,
+      "title": "Requests per second by replica",
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ocean"
+      },
+      "targets": [
+        {
+          "expr": "sum by (instance) (rate(nereid_http_seconds_count[2m]))",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "id": 8,
+      "title": "HTTP server failure ratio",
+      "gridPos": {
+        "x": 12,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ocean"
+      },
+      "targets": [
+        {
+          "expr": "(sum(rate(nereid_http_seconds_count{status=~\"5..\"}[2m])) or vector(0)) / sum(rate(nereid_http_seconds_count[2m]))",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "id": 9,
+      "title": "Cache hit ratio",
+      "gridPos": {
+        "x": 0,
+        "y": 32,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ocean"
+      },
+      "targets": [
+        {
+          "expr": "sum(rate(nereid_cache_reads_total{result=\"hit\"}[2m])) / sum(rate(nereid_cache_reads_total[2m]))",
           "refId": "A"
         }
       ]

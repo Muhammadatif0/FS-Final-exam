@@ -1,0 +1,76 @@
+{
+  "at": 20,
+  "firstDifference": null,
+  "rows": [
+    {
+      "version": 0,
+      "window": "W1",
+      "chosen": "TX",
+      "constant": "TX",
+      "margin": 7.020278419559816
+    },
+    {
+      "version": 3,
+      "window": "W2",
+      "chosen": "WAIT",
+      "constant": "WAIT",
+      "margin": 6.753049080007997
+    },
+    {
+      "version": 5,
+      "window": "W3",
+      "chosen": "TX",
+      "constant": "TX",
+      "margin": 0.018932847778444284
+    },
+    {
+      "version": 7,
+      "window": "W4",
+      "chosen": "LOG",
+      "constant": "LOG",
+      "margin": 0.47789856463515434
+    },
+    {
+      "version": 9,
+      "window": "W5",
+      "chosen": "WAIT",
+      "constant": "WAIT",
+      "margin": 4.515814772905131
+    },
+    {
+      "version": 11,
+      "window": "W6",
+      "chosen": "TX",
+      "constant": "TX",
+      "margin": 2.48529096135249
+    },
+    {
+      "version": 13,
+      "window": "W7",
+      "chosen": "WAIT",
+      "constant": "WAIT",
+      "margin": 13.705516466771726
+    },
+    {
+      "version": 14,
+      "window": "W8",
+      "chosen": "MAP",
+      "constant": "MAP",
+      "margin": 23.42481676909516
+    },
+    {
+      "version": 16,
+      "window": "W9",
+      "chosen": "ICE",
+      "constant": "ICE",
+      "margin": 22.660116415333604
+    },
+    {
+      "version": 18,
+      "window": "W10",
+      "chosen": "WAIT",
+      "constant": "WAIT",
+      "margin": null
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+INSERT 0 2000
+INSERT 0 200000
+ANALYZE
+                                                              QUERY PLAN                                                               
+---------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=370.66..370.91 rows=99 width=330) (actual time=0.141..0.146 rows=100 loops=1)
+   Sort Key: version
+   Sort Method: quicksort  Memory: 52kB
+   Buffers: shared hit=103
+   ->  Bitmap Heap Scan on decision  (cost=5.19..367.38 rows=99 width=330) (actual time=0.023..0.128 rows=100 loops=1)
+         Recheck Cond: ((dive)::text = 'd777'::text)
+         Heap Blocks: exact=100
+         Buffers: shared hit=103
+         ->  Bitmap Index Scan on decision_dive_key_key  (cost=0.00..5.16 rows=99 width=0) (actual time=0.012..0.012 rows=100 loops=1)
+               Index Cond: ((dive)::text = 'd777'::text)
+               Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=63
+ Planning Time: 0.119 ms
+ Execution Time: 0.163 ms
+(15 rows)
+
+BEGIN
+SET
+SET
+                                                          QUERY PLAN                                                          
+------------------------------------------------------------------------------------------------------------------------------
+ Gather Merge  (cost=9151.79..9161.36 rows=82 width=330) (actual time=16.566..16.622 rows=100 loops=1)
+   Workers Planned: 2
+   Workers Launched: 2
+   Buffers: shared hit=7191
+   ->  Sort  (cost=8151.76..8151.87 rows=41 width=330) (actual time=9.593..9.595 rows=33 loops=3)
+         Sort Key: version
+         Sort Method: quicksort  Memory: 44kB
+         Buffers: shared hit=7191
+         Worker 0:  Sort Method: quicksort  Memory: 29kB
+         Worker 1:  Sort Method: quicksort  Memory: 28kB
+         ->  Parallel Seq Scan on decision  (cost=0.00..8150.67 rows=41 width=330) (actual time=0.148..9.550 rows=33 loops=3)
+               Filter: ((dive)::text = 'd777'::text)
+               Rows Removed by Filter: 66633
+               Buffers: shared hit=7109
+ Planning Time: 0.044 ms
+ Execution Time: 16.637 ms
+(16 rows)
+
+ROLLBACK
+                                           QUERY PLAN                                           
+------------------------------------------------------------------------------------------------
+ Insert on decision  (cost=0.00..0.01 rows=0 width=0) (actual time=0.047..0.047 rows=0 loops=1)
+   Buffers: shared hit=12
+   ->  Result  (cost=0.00..0.01 rows=1 width=296) (actual time=0.006..0.007 rows=1 loops=1)
+         Buffers: shared hit=1
+ Planning Time: 0.018 ms
+ Trigger for constraint decision_dive_fkey: time=0.144 calls=1
+ Execution Time: 0.201 ms
+(7 rows)
+
+ table_size | index_size 
+------------+------------
+ 56 MB      | 19 MB
+(1 row)
+

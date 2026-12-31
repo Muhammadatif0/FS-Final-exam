@@ -1,4 +1,6 @@
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+
 export type Link = {
   id: string;
   sender: string;
@@ -8,8 +10,13 @@ export type Link = {
   turbulence: number;
   range: number;
 };
-type Packet = { id: string; source: string; value: number; peaks?: number[] };
-type Mission = {
+export type Packet = {
+  id: string;
+  source: string;
+  value: number;
+  peaks?: number[];
+};
+export type Mission = {
   name: string;
   energy: number;
   speed: number;
@@ -22,138 +29,449 @@ type Mission = {
   windows: Link[];
   sets: { id: string; requires: string[]; bonus: number }[];
 };
-const read = (id: string) =>
-  JSON.parse(readFileSync("data/" + id + ".json", "utf8"));
-export const mission: Mission = read(
-  process.env.SCENARIO === "mirror" ? "mirror" : "mission",
-);
-export const model = read("model");
+export type Model = {
+  version: string;
+  kind: "constant" | "logistic" | "table";
+  w?: number[];
+  constant?: number;
+  rangeScale?: number;
+  table?: Record<string, number>;
+  prior?: number;
+};
 export type Position = {
   step: number;
   energy: number;
   copies: Record<string, string[]>;
 };
-export function probability(s: Pick<Link, "noise" | "range" | "turbulence">) {
-  const x = [1, s.noise / 100, s.turbulence / 100, s.range / 20];
-  return 1 / (1 + Math.exp(-x.reduce((a, v, i) => a + v * model.w[i], 0)));
+
+export const digest = (v: unknown) =>
+  createHash("sha256").update(JSON.stringify(v)).digest("hex").slice(0, 12);
+
+export function validate(m: Mission) {
+  const fail = (why: string) => {
+    throw new Error("Invalid manifest: " + why);
+  };
+  const int = (v: unknown) => Number.isInteger(v) && (v as number) >= 0;
+  const unique = (ids: string[]) => new Set(ids).size === ids.length;
+  const nodes = Object.keys(m.nodes || {});
+  if (
+    ["Kite", "Bell", "Moth", "Ice"].some((n) => !nodes.includes(n)) ||
+    nodes.length !== 4
+  )
+    fail("expected nodes Kite, Bell, Moth, Ice");
+  if (!int(m.energy) || m.energy > 24) fail("energy must be an integer 0..24");
+  if (m.packets.length > 6 || !unique(m.packets.map((p) => p.id)))
+    fail("packet identifiers");
+  for (const p of m.packets) {
+    if (!nodes.includes(p.source) || !int(p.value)) fail("packet " + p.id);
+    if (
+      p.peaks &&
+      p.peaks.some(
+        (t, i) => !Number.isFinite(t) || (i > 0 && t <= p.peaks![i - 1]),
+      )
+    )
+      fail("peaks must be increasing in " + p.id);
+  }
+  if (
+    m.windows.length < 4 ||
+    m.windows.length > 12 ||
+    !unique(m.windows.map((w) => w.id))
+  )
+    fail("window count or identifiers");
+  for (const w of m.windows)
+    if (
+      !nodes.includes(w.sender) ||
+      !nodes.includes(w.receiver) ||
+      w.sender === w.receiver ||
+      !int(w.cost) ||
+      ![w.noise, w.turbulence, w.range].every(
+        (v) => Number.isFinite(v) && v >= 0,
+      )
+    )
+      fail("window " + w.id);
+  for (const s of m.sets)
+    if (
+      !int(s.bonus) ||
+      !s.requires.every((r) => m.packets.some((p) => p.id === r))
+    )
+      fail("collection " + s.id);
+  for (const n of ["Kite", "Bell", "Moth"]) {
+    const c = m.clocks[n];
+    if (!c || c.length !== 2 || !(c[1] > c[0])) fail("clock anchors " + n);
+  }
+  if (
+    !(m.speed > 0) ||
+    !(m.tolerance >= 0) ||
+    !m.grid.length ||
+    !m.delays.length
+  )
+    fail("acoustic settings");
+  return m;
 }
-export function value(ids: string[]) {
-  const items = mission.packets.filter((p) => ids.includes(p.id));
-  const base = items.reduce((sum, p) => sum + p.value, 0);
-  const bonuses = mission.sets.map((s) => ({
-    id: s.id,
-    points: s.requires.every((id) => ids.includes(id)) ? s.bonus : 0,
-  }));
+
+const read = (file: string) => JSON.parse(readFileSync(file, "utf8"));
+export const mission: Mission = validate(
+  read(
+    process.env.MISSION_FILE ||
+      "data/" +
+        (process.env.SCENARIO === "mirror" ? "mirror" : "mission") +
+        ".json",
+  ),
+);
+export const model: Model = read("data/model.json");
+
+export const cell = (s: Pick<Link, "noise" | "turbulence" | "range">) =>
+  [
+    Math.min(3, Math.floor(s.noise / 25)),
+    Math.min(2, Math.floor(s.turbulence / (100 / 3))),
+    s.range <= 8 ? 0 : s.range <= 16 ? 1 : 2,
+  ].join("-");
+
+export function probability(
+  s: Pick<Link, "noise" | "turbulence" | "range">,
+  md: Model = model,
+): number {
+  if (md.kind === "constant") return md.constant!;
+  if (md.kind === "table") return md.table![cell(s)] ?? md.prior!;
+  const x = [1, s.noise / 100, s.turbulence / 100, s.range / md.rangeScale!];
+  return 1 / (1 + Math.exp(-x.reduce((a, v, i) => a + v * md.w![i], 0)));
+}
+
+export function value(ids: string[], m: Mission = mission) {
+  const base = m.packets
+    .filter((p) => ids.includes(p.id))
+    .reduce((a, p) => a + p.value, 0);
+  const bonuses = m.sets.map((s) => {
+    const absent = s.requires.filter((id) => !ids.includes(id));
+    return { id: s.id, points: absent.length ? 0 : s.bonus, absent };
+  });
   return {
     base,
     bonuses,
-    total: base + bonuses.reduce((v, b) => v + b.points, 0),
+    total: base + bonuses.reduce((a, b) => a + b.points, 0),
   };
 }
-export function available(s: Position) {
-  const link = mission.windows[s.step];
-  if (!link || link.cost > s.energy) return [];
-  return s.copies[link.sender].filter(
-    (p) => !s.copies[link.receiver].includes(p),
-  );
+
+export function available(s: Position, m: Mission = mission) {
+  const w = m.windows[s.step];
+  if (!w || w.cost > s.energy) return [];
+  return s.copies[w.sender]
+    .filter((p) => !s.copies[w.receiver].includes(p))
+    .sort();
 }
-export function advance(s: Position, p: string, ok: boolean): Position {
-  const link = mission.windows[s.step],
-    copies = { ...s.copies };
-  if (ok && p) copies[link.receiver] = [...copies[link.receiver], p];
-  return {
-    step: s.step + 1,
-    energy: s.energy - (ok && p ? link.cost : 0),
-    copies,
-  };
+
+/* An accepted send spends the window cost whether it is received or lost. */
+export function advance(
+  s: Position,
+  packet: string,
+  ok: boolean,
+  m: Mission = mission,
+): Position {
+  const w = m.windows[s.step];
+  const copies = { ...s.copies };
+  if (ok && packet) copies[w.receiver] = [...copies[w.receiver], packet];
+  return { step: s.step + 1, energy: s.energy - (packet ? w.cost : 0), copies };
 }
-export function advise(root: Position) {
-  const cache = new Map<string, number>();
-  function rank(
-    s: Position,
-  ): { packet: string; expected: number; success: number; failure: number }[] {
-    const w = mission.windows[s.step];
+
+export type Options = {
+  m?: Mission;
+  md?: Model;
+  force?: Record<string, number>;
+  remove?: string;
+};
+export type Choice = {
+  packet: string;
+  q: number;
+  cost: number;
+  expected: number;
+  success: number;
+  failure: number;
+  onSuccess: string;
+  onFailure: string;
+};
+
+export function planner(o: Options = {}) {
+  const base = o.m ?? mission;
+  const md = o.md ?? model;
+  const m = o.remove
+    ? { ...base, windows: base.windows.filter((w) => w.id !== o.remove) }
+    : base;
+  const q = m.windows.map((w) => o.force?.[w.id] ?? probability(w, md));
+  const nodes = Object.keys(m.nodes).sort();
+  const ids = m.packets.map((p) => p.id);
+  // Window index, energy and every node's holdings determine all future legal actions and scores.
+  const key = (s: Position) =>
+    s.step +
+    "|" +
+    s.energy +
+    "|" +
+    nodes
+      .map((n) => s.copies[n].reduce((a, p) => a | (1 << ids.indexOf(p)), 0))
+      .join(".");
+  const memo = new Map<string, { expected: number; best: string }>();
+  const END = "END";
+
+  function solve(s: Position): { expected: number; best: string } {
+    if (s.step >= m.windows.length)
+      return { expected: value(s.copies.Ice, m).total, best: END };
+    const k = key(s);
+    let hit = memo.get(k);
+    if (!hit) {
+      const top = rank(s)[0];
+      memo.set(k, (hit = { expected: top.expected, best: top.packet }));
+    }
+    return hit;
+  }
+  function rank(s: Position): Choice[] {
+    const w = m.windows[s.step];
     if (!w) return [];
-    const q = probability(w);
-    return [...available(s), ""]
-      .map((packet) => {
-        const success = solve(advance(s, packet, true));
-        const failure = solve(advance(s, packet, false));
-        return {
-          packet: packet || "WAIT",
-          success,
-          failure,
-          expected: q * success + (1 - q) * failure,
-        };
-      })
-      .sort(
-        (a, b) => b.expected - a.expected || a.packet.localeCompare(b.packet),
-      );
+    const list: Choice[] = [...available(s, m), ""].map((p) => {
+      const chance = p ? q[s.step] : 1;
+      const S = solve(advance(s, p, true, m));
+      const F = p ? solve(advance(s, p, false, m)) : S;
+      return {
+        packet: p || "WAIT",
+        q: chance,
+        cost: p ? w.cost : 0,
+        expected: chance * S.expected + (1 - chance) * F.expected,
+        success: S.expected,
+        failure: F.expected,
+        onSuccess: S.best,
+        onFailure: F.best,
+      };
+    });
+    // Order by value; within 1e-6 of the maximum prefer lower cost, then ASCII identifier.
+    const out: Choice[] = [];
+    while (list.length) {
+      const max = Math.max(...list.map((c) => c.expected));
+      const pick = list
+        .filter((c) => max - c.expected <= 1e-6)
+        .sort((a, b) => a.cost - b.cost || (a.packet < b.packet ? -1 : 1))[0];
+      out.push(pick);
+      list.splice(list.indexOf(pick), 1);
+    }
+    return out;
   }
-  function solve(s: Position): number {
-    if (s.step === mission.windows.length) return value(s.copies.Ice).total;
-    const key = JSON.stringify([s.step, s.energy, [...s.copies.Ice].sort()]);
-    if (cache.has(key)) return cache.get(key)!;
-    const best = rank(s)[0].expected;
-    cache.set(key, best);
-    return best;
+  const greedy = (s: Position) =>
+    [...available(s, m)].sort((a, b) => {
+      const v = (id: string) => m.packets.find((p) => p.id === id)!.value;
+      return v(b) - v(a) || (a < b ? -1 : 1);
+    })[0] ?? "";
+
+  /* Exact expectation of a terminal measure when a fixed policy is followed. */
+  function follow(
+    root: Position,
+    policy: (s: Position) => string,
+    measure: (s: Position) => number,
+  ) {
+    const seen = new Map<string, number>();
+    const go = (s: Position): number => {
+      if (s.step >= m.windows.length) return measure(s);
+      const k = key(s);
+      if (!seen.has(k)) {
+        const p = policy(s),
+          c = p ? q[s.step] : 1;
+        seen.set(
+          k,
+          c * go(advance(s, p, true, m)) +
+            (p ? (1 - c) * go(advance(s, p, false, m)) : 0),
+        );
+      }
+      return seen.get(k)!;
+    };
+    return go(root);
   }
-  const choices = rank(root);
-  return { choices, explored: cache.size };
+  const optimal = (s: Position) => {
+    const b = solve(s).best;
+    return b === "WAIT" || b === END ? "" : b;
+  };
+  return {
+    m,
+    q,
+    rank,
+    solve,
+    follow,
+    greedy,
+    optimal,
+    states: () => memo.size,
+  };
 }
-export function calibrate(node: string, t: number) {
-  const [a, b] = mission.clocks[node];
-  return Math.round(((t - a) * 20000) / (b - a));
+
+/* A state at a later window keeps its place when an earlier-listed future window is removed. */
+export function advise(root: Position, o: Options = {}) {
+  const started = performance.now();
+  const base = o.m ?? mission;
+  if (o.remove) {
+    const i = base.windows.findIndex((w) => w.id === o.remove);
+    if (i < root.step) o = { ...o, remove: undefined };
+  }
+  const p = planner(o);
+  const choices = p.rank(root);
+  const expected = choices[0]?.expected ?? value(root.copies.Ice, p.m).total;
+  const trace = base.sets.find((s) => s.id === "Trace");
+  const hasTrace = (s: Position) =>
+    trace && trace.requires.every((id) => s.copies.Ice.includes(id)) ? 1 : 0;
+  return {
+    window: p.m.windows[root.step]?.id ?? null,
+    choices,
+    expected,
+    baseline: p.follow(root, p.greedy, (s) => value(s.copies.Ice, p.m).total),
+    traceProbability: p.follow(root, p.optimal, hasTrace),
+    baselineTraceProbability: p.follow(root, p.greedy, hasTrace),
+    explored: p.states(),
+    milliseconds: performance.now() - started,
+    memoryMB: process.resourceUsage().maxRSS / 1024, // peak resident set
+  };
 }
-export function reconstruct(ids: string[]) {
-  const readings = mission.packets
+
+export type Tree = {
+  window: string | null;
+  score: number;
+  actions: (Choice & { branches: { result: string; tree: Tree }[] })[];
+};
+export function tree(root: Position, depth = 2, o: Options = {}): Tree {
+  const p = planner(o);
+  const walk = (s: Position, d: number): Tree => ({
+    window: p.m.windows[s.step]?.id ?? null,
+    score: value(s.copies.Ice, p.m).total,
+    actions:
+      d === 0
+        ? []
+        : p.rank(s).map((c) => {
+            const packet = c.packet === "WAIT" ? "" : c.packet;
+            const results = packet ? ["received", "lost"] : ["wait"];
+            return {
+              ...c,
+              branches: results.map((result) => ({
+                result,
+                tree: walk(
+                  advance(s, packet, result === "received", p.m),
+                  d - 1,
+                ),
+              })),
+            };
+          }),
+  });
+  return walk(root, depth);
+}
+
+export function calibrate(node: string, t: number, m: Mission = mission) {
+  const [a, b] = m.clocks[node];
+  return (20000 * (t - a)) / (b - a);
+}
+
+export function reconstruct(ids: string[], m: Mission = mission) {
+  const readings = m.packets
     .filter((p) => p.peaks && ids.includes(p.id))
     .map((p) => ({
       id: p.id,
       node: p.source,
       raw: p.peaks!,
-      times: p.peaks!.map((t) => calibrate(p.source, t)),
+      times: p.peaks!.map((t) => calibrate(p.source, t, m)),
     }));
-  const tx = readings.find((r) => r.id === "TX");
-  const receivers = readings.filter((r) => r.id !== "TX");
-  const fits = [];
-  if (tx && receivers.length) {
-    for (const x of mission.grid)
-      for (const y of mission.grid)
-        for (const delay of mission.delays) {
-          const distance = (id: string) =>
-            Math.hypot(x - mission.nodes[id][0], y - mission.nodes[id][1]);
-          const records = receivers.map((r) => {
+  const by = (id: string) => readings.find((r) => r.id === id);
+  const tx = by("TX"),
+    bell = by("B"),
+    moth = by("M");
+  type Match = {
+    peak: number;
+    target: number;
+    observed: number;
+    residual: number;
+  };
+  const fits: {
+    x: number;
+    y: number;
+    delay: number;
+    rms: number;
+    records: { id: string; node: string; matches: Match[] }[];
+  }[] = [];
+  if (tx && bell && moth) {
+    const dist = (n: string, x: number, y: number) =>
+      Math.hypot(x - m.nodes[n][0], y - m.nodes[n][1]);
+    for (const x of m.grid)
+      for (const y of m.grid)
+        for (const delay of m.delays) {
+          const records = [];
+          for (const r of [bell, moth]) {
             const shift =
-              ((distance(tx.node) + distance(r.node)) * 1000) / mission.speed +
-              delay;
-            const matches = tx.times.map((t) => {
-              const target = t + shift;
-              const observed = r.times.reduce((a, b) =>
-                Math.abs(a - target) < Math.abs(b - target) ? a : b,
-              );
-              return { target, observed, residual: observed - target };
-            });
-            return { id: r.id, matches };
-          });
-          const errors = records.flatMap((r) =>
-            r.matches.map((v) => v.residual),
-          );
-          const rms = Math.sqrt(
-            errors.reduce((a, v) => a + v * v, 0) / errors.length,
-          );
-          if (rms <= mission.tolerance)
-            fits.push({ x, y, delay, rms, records });
+              delay +
+              (1000 * (dist(tx.node, x, y) + dist(r.node, x, y))) / m.speed;
+            const targets = tx.times.map((t) => t + shift);
+            let best: Match[] | null = null,
+              bestSum = Infinity;
+            const choose = (
+              k: number,
+              from: number,
+              picked: Match[],
+              sum: number,
+            ) => {
+              if (k === 3) {
+                // Enumeration is lexicographic, so ties keep the earliest peak indices.
+                if (sum < bestSum - 1e-9) {
+                  best = picked;
+                  bestSum = sum;
+                }
+                return;
+              }
+              for (let i = from; i < r.times.length; i++) {
+                const residual = r.times[i] - targets[k];
+                if (Math.abs(residual) <= m.tolerance + 1e-9)
+                  choose(
+                    k + 1,
+                    i + 1,
+                    [
+                      ...picked,
+                      {
+                        peak: i + 1,
+                        target: targets[k],
+                        observed: r.times[i],
+                        residual,
+                      },
+                    ],
+                    sum + residual * residual,
+                  );
+              }
+            };
+            choose(0, 0, [], 0);
+            if (!best) break;
+            records.push({ id: r.id, node: r.node, matches: best as Match[] });
+          }
+          if (records.length === 2) {
+            const sum = records
+              .flatMap((r) => r.matches)
+              .reduce((a, v) => a + v.residual ** 2, 0);
+            fits.push({ x, y, delay, rms: Math.sqrt(sum / 6), records });
+          }
         }
   }
-  fits.sort((a, b) => a.rms - b.rms);
-  const verdict =
-    !tx || receivers.length < 2
-      ? "Insufficient"
-      : !fits.length
-        ? "Unresolved"
-        : fits[0].delay === 0
-          ? "Reflection"
-          : "Delayed";
-  return { readings, fits, verdict };
+  fits.sort(
+    (a, b) =>
+      (Math.abs(a.rms - b.rms) > 1e-9 ? a.rms - b.rms : 0) ||
+      a.delay - b.delay ||
+      a.x - b.x ||
+      a.y - b.y,
+  );
+  const verdict = !(tx && bell && moth)
+    ? "Insufficient"
+    : !fits.length
+      ? "Unresolved"
+      : fits.every((f) => f.delay === 0)
+        ? "Reflection"
+        : fits.every((f) => f.delay > 0)
+          ? "Delayed"
+          : "Ambiguous";
+  const span = (v: number[]) =>
+    v.length ? [Math.min(...v), Math.max(...v)] : null;
+  return {
+    readings,
+    fits,
+    verdict,
+    absent: ["TX", "B", "M"].filter((id) => !ids.includes(id)),
+    uncertainty: {
+      x: span(fits.map((f) => f.x)),
+      y: span(fits.map((f) => f.y)),
+      delay: span(fits.map((f) => f.delay)),
+    },
+  };
 }

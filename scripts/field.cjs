@@ -1,14 +1,20 @@
-const { field } = require("./rehearsal.cjs");
+const { field, request, login } = require("./rehearsal.cjs");
 const fs = require("node:fs");
 const name = process.argv[3] || "drift-" + Date.now();
 if (!/^[a-z0-9-]{1,40}$/.test(name)) throw Error("Invalid dive name");
 field(
   JSON.parse(fs.readFileSync(process.argv[2] || "data/drift.json")),
   name,
-).then((events) => {
+).then(async () => {
+  const pack = await request(
+    "api/dive/" + name + "/package",
+    await login("scientist"),
+  );
   fs.mkdirSync("exports", { recursive: true });
-  fs.writeFileSync(
+  fs.writeFileSync("exports/" + name + ".json", JSON.stringify(pack, null, 2));
+  console.log(
     "exports/" + name + ".json",
-    JSON.stringify(events, null, 2),
+    pack.score.total,
+    pack.science.verdict,
   );
 });
