@@ -1,0 +1,1 @@
+Separate PostgreSQL instance, port 5442: publication and InTransit packages byte-equivalent as JSON objects.

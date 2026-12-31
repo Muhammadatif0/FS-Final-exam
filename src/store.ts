@@ -165,7 +165,7 @@ export class Ledger {
       .getRepository(Dive)
       .find({ where: { id }, select: { version: true, id: true } });
     const version = cut ?? row?.version ?? 0;
-    const k = `nereid:view:${id}:v${version}`;
+    const k = `nereid:view:v2:${id}:v${version}`;
     const usable = row && cache?.isReady && version <= row.version;
     if (usable) {
       const hit = await cache.get(k).catch(() => null);
@@ -179,7 +179,7 @@ export class Ledger {
     const data = view(state, frozen);
     if (usable)
       await cache
-        .set(`nereid:view:${id}:v${state.version}`, JSON.stringify(data), {
+        .set(`nereid:view:v2:${id}:v${state.version}`, JSON.stringify(data), {
           EX: 60,
         })
         .catch(() => null);

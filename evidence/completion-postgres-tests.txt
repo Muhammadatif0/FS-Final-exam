@@ -1,0 +1,19 @@
+▶ service
+  ✔ 401 without a token (5.856817ms)
+  ✔ 403 for the wrong role (21.127881ms)
+  ✔ 400 for unknown fields and malformed JSON (30.59601ms)
+  ✔ identical retry returns the original response once (60.038659ms)
+  ✔ reused key with a different meaning is 409 (33.823207ms)
+  ✔ two commands on one version: exactly one wins, even with no prior row (41.363688ms)
+  ✔ history and live reads do not share a cache entry (27.446911ms)
+  ✔ previews leave the journal unchanged (263.654878ms)
+  ✔ journal refuses edits and the row lock waits are bounded (393.884191ms)
+✔ service (3460.019096ms)
+ℹ tests 9
+ℹ suites 1
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3656.277258

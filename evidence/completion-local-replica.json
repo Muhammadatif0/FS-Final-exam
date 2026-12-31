@@ -1,0 +1,49 @@
+{
+  "profile": "two actual API replicas + real PostgreSQL/Redis behind a test-only round-robin proxy; not Docker/NGINX",
+  "run": "mybf3c2y",
+  "healthy": {
+    "operations": 1000,
+    "p95": 164.7,
+    "failed": 0,
+    "accepted": 120,
+    "byNode": {
+      "east": 500,
+      "west": 500
+    }
+  },
+  "interrupted": {
+    "operations": 1000,
+    "p95": 84.4,
+    "failed": 0,
+    "accepted": 120,
+    "byNode": {
+      "west": 1000
+    }
+  },
+  "lostAt": "2026-12-31T10:24:55.897Z",
+  "restoredAt": "2026-12-31T10:25:28.712Z",
+  "durationSeconds": 32.908,
+  "responseNodes": [
+    "east",
+    "west",
+    "east",
+    "west",
+    "east",
+    "west",
+    "east",
+    "west",
+    "east",
+    "west",
+    "east",
+    "west",
+    "east",
+    "west",
+    "east",
+    "west",
+    "east",
+    "west",
+    "east",
+    "west"
+  ],
+  "observability": "raw prom-client metrics and request logs; no Prometheus/Grafana deployment or alert claimed"
+}

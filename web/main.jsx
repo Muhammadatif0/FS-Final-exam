@@ -59,7 +59,7 @@ async function api(path, body) {
   if (!r.ok)
     throw Object.assign(
       Error([].concat(data.message || r.statusText).join(", ")),
-      { status: r.status, offline: r.status >= 502 },
+      { status: r.status, offline: r.status >= 500 },
     );
   return data;
 }
@@ -70,7 +70,7 @@ function useDive(id) {
   const [dive, setDive] = useState(null),
     [notice, setNotice] = useState(null),
     [busy, setBusy] = useState(false);
-  const stored = "pending:" + id;
+  const stored = "pending:" + sessionStorage.role + ":" + id;
   const [unsent, setUnsent] = useState(() =>
     JSON.parse(sessionStorage[stored] || "null"),
   );
@@ -107,7 +107,7 @@ function useDive(id) {
       setUnsent(null);
       setNotice({ kind: "ok", text: "Command accepted" });
     } catch (e) {
-      if (e.offline) {
+      if (e.offline || e.status === 401) {
         setUnsent(command);
         setNotice({
           kind: "offline",
@@ -136,19 +136,19 @@ function useDive(id) {
   };
 }
 function useApi(path, deps) {
-  const [state, set] = useState({ data: null, error: "" });
+  const [state, set] = useState({ path: null, data: null, error: "" });
   useEffect(() => {
     let live = true;
     if (path)
       api(path)
-        .then((data) => live && set({ data, error: "" }))
-        .catch((e) => live && set({ data: null, error: e.message }));
-    else set({ data: null, error: "" });
+        .then((data) => live && set({ path, data, error: "" }))
+        .catch((e) => live && set({ path, data: null, error: e.message }));
+    else set({ path, data: null, error: "" });
     return () => {
       live = false;
     };
   }, [path, ...deps]);
-  return state;
+  return state.path === path ? state : { data: null, error: "" };
 }
 
 const Badge = ({ icon, children, kind = "info" }) => (
@@ -303,6 +303,82 @@ function Tree({ node, depth = 0 }) {
   );
 }
 
+// Each first-window action and each possible outcome can be inspected without a command.
+function DecisionDiagram({ node }) {
+  const [action, chooseAction] = useState(0);
+  const [branch, chooseBranch] = useState(0);
+  if (!node.actions.length) return <Tree node={node} />;
+  const selected = node.actions[Math.min(action, node.actions.length - 1)];
+  const outcome =
+    selected.branches[Math.min(branch, selected.branches.length - 1)];
+  const next = outcome.tree;
+  return (
+    <figure aria-label="Two-window decision diagram">
+      <div className="decision-diagram">
+        <div className="diagram-root">{node.window} · choose action</div>
+        <div className="diagram-fork">
+          {node.actions.map((a, i) => (
+            <button
+              key={a.packet}
+              aria-pressed={a === selected}
+              onClick={() => {
+                chooseAction(i);
+                chooseBranch(0);
+              }}
+            >
+              {a.packet} · {num(a.expected)} pts
+            </button>
+          ))}
+        </div>
+        <div className="diagram-root">
+          {selected.packet} · possible outcomes
+        </div>
+        <div className="diagram-fork">
+          {selected.branches.map((b, i) => (
+            <button
+              key={b.result}
+              aria-pressed={b === outcome}
+              onClick={() => chooseBranch(i)}
+            >
+              {b.result} ·{" "}
+              {num(b.result === "lost" ? selected.failure : selected.success)}{" "}
+              pts
+            </button>
+          ))}
+        </div>
+        <div className="diagram-root">
+          {next.window
+            ? next.window + " · next decision"
+            : "Terminal · " + next.score + " pts"}
+        </div>
+        {!!next.actions.length && (
+          <div className="diagram-fork">
+            {next.actions.map((a) => (
+              <div className="diagram-leaf" key={a.packet}>
+                <b>{a.packet}</b> · {num(a.expected)} pts
+                {a.branches.map((b) => (
+                  <div key={b.result}>
+                    {b.result}: {b.tree.window || "Terminal"} · {b.tree.score}{" "}
+                    realised pts
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+      <figcaption>
+        Select any action and outcome to redraw its continuation. No operational
+        state changes.
+      </figcaption>
+      <details>
+        <summary>Full keyboard-accessible tree</summary>
+        <Tree node={node} />
+      </details>
+    </figure>
+  );
+}
+
 function Decision() {
   const { s, id, at } = useContext(Console);
   const control = useSelector((v) => v),
@@ -312,7 +388,10 @@ function Decision() {
     ? `&window=${control.window}&p=${control.p || 0}`
     : "";
   const removed = control.remove ? `&remove=${control.remove}` : "";
-  const live = useApi(`api/dive/${id}/advice?${q}`, [s.version]).data;
+  const live = useApi(
+    s.phase === "InTransit" ? null : `api/dive/${id}/advice?${q}`,
+    [s.version],
+  ).data;
   const alt = useApi(
     forced || removed ? `api/dive/${id}/advice?${q}${forced}${removed}` : null,
     [s.version],
@@ -321,9 +400,16 @@ function Decision() {
   const tree = useApi(showTree ? `api/dive/${id}/tree?${q}` : null, [
     s.version,
   ]).data;
-  const compare = useApi(`api/dive/${id}/compare`, [s.version]).data;
+  const compare = useApi(`api/dive/${id}/compare?${q}`, [s.version]).data;
   const future = s.manifest.windows.slice(s.step);
-  if (!live) return <p>Calculating…</p>;
+  if (s.phase === "InTransit")
+    return (
+      <p>
+        Receipt pending. No pilot command is legal until the relay reports an
+        outcome.
+      </p>
+    );
+  if (!live || live.version !== s.version) return <p>Calculating…</p>;
   if (!live.window)
     return (
       <p>Horizon reached. Final score {s.score.total}. No further action.</p>
@@ -449,7 +535,7 @@ function Decision() {
               dive version {tree.version}
             </NavLink>
           </p>
-          <Tree node={tree} />
+          <DecisionDiagram key={tree.version} node={tree} />
         </>
       )}
       {compare && (
@@ -469,7 +555,7 @@ function Contacts() {
   const { s, hook, role, at } = useContext(Console);
   const { send, busy } = hook;
   const w = s.window;
-  const can = at === null && !busy;
+  const can = at === null && !busy && !hook.unsent;
   return (
     <div className="row g-4">
       <section className="col-lg-7">
@@ -626,7 +712,16 @@ function Scope({ analysis: a }) {
             {(raw ? r.raw : r.times).map((t, j) => (
               <g key={j} transform={`translate(${x(t)} 0)`}>
                 <path d="M-4 0L0 -27L4 0" stroke="#6ee5cb" fill="none" />
-                <text y="15">{j + 1}</text>
+                <text
+                  y={
+                    j > 0 &&
+                    Math.abs(x(t) - x((raw ? r.raw : r.times)[j - 1])) < 15
+                      ? 30
+                      : 15
+                  }
+                >
+                  {j + 1}
+                </text>
                 <title>{t} ms</title>
               </g>
             ))}
@@ -666,8 +761,12 @@ function Scope({ analysis: a }) {
 }
 
 function Grid({ m, fits, selected }) {
-  const px = (v) => 30 + v * 0.2,
-    py = (v) => 290 - v * 0.2;
+  const coords = [...m.grid, ...Object.values(m.nodes).flat()];
+  const lo = Math.min(...coords),
+    hi = Math.max(...coords);
+  const scale = 250 / Math.max(1, hi - lo);
+  const px = (v) => 35 + (v - lo) * scale,
+    py = (v) => 285 - (v - lo) * scale;
   const f = fits[selected];
   return (
     <svg
@@ -676,6 +775,23 @@ function Grid({ m, fits, selected }) {
       aria-label="Coordinate grid of surviving explanations (metres)"
       className="grid"
     >
+      <path d="M35 285H285 M35 285V35" stroke="#91acbe" fill="none" />
+      <text x="160" y="315">
+        x (m)
+      </text>
+      <text x="15" y="160" transform="rotate(-90 15 160)">
+        y (m)
+      </text>
+      {m.grid.map((v) => (
+        <g key={v}>
+          <text x={px(v)} y="299" style={{ fontSize: 9 }}>
+            {v}
+          </text>
+          <text x="27" y={py(v)} style={{ fontSize: 9, textAnchor: "end" }}>
+            {v}
+          </text>
+        </g>
+      ))}
       {m.grid.map((x) =>
         m.grid.map((y) => (
           <circle
@@ -700,7 +816,7 @@ function Grid({ m, fits, selected }) {
           />
         ))}
       {["Kite", "Bell", "Moth"].map((n) => (
-        <text key={n} x={px(m.nodes[n][0]) + 4} y={py(m.nodes[n][1]) + 16}>
+        <text key={n} x={px(m.nodes[n][0]) + 4} y={py(m.nodes[n][1]) - 10}>
           {n}
         </text>
       ))}
@@ -870,7 +986,9 @@ function Journal() {
   const pack = useApi(`api/dive/${id}/package?at=${s.version}`, [
     s.version,
   ]).data;
-  const events = useApi(`api/dive/${id}/events`, [live.version]).data || [];
+  const events = (
+    useApi(`api/dive/${id}/events`, [live.version]).data || []
+  ).filter((e) => e.version <= s.version);
   return (
     <>
       <h2>
@@ -937,7 +1055,10 @@ function Journal() {
                       {t.recommended}
                       {t.forecast !== null && ` (q ${pct(t.forecast)})`}
                     </td>
-                    <td>{t.result}</td>
+                    <td>
+                      {t.result}
+                      {t.receiptActor && ` · ${t.receiptActor}`}
+                    </td>
                     <td>
                       <NavLink to={`/dive/${id}/journal?v=${t.version - 1}`}>
                         before v{t.version}
@@ -951,6 +1072,47 @@ function Journal() {
           </div>
           <Network state={s} />
           <Scope analysis={s.science} />
+          {s.science.fits.map((fit, i) => (
+            <details key={i}>
+              <summary>
+                Explanation #{i + 1}: ({fit.x}, {fit.y}), delay {fit.delay} ms
+              </summary>
+              {fit.records.map((r) => (
+                <p key={r.id}>
+                  {r.id}:{" "}
+                  {r.matches
+                    .map(
+                      (match, j) =>
+                        `pulse ${j + 1} → peak ${match.peak}, residual ${num(match.residual)} ms`,
+                    )
+                    .join("; ")}
+                  {pack?.trace
+                    .filter((t) => t.chosen === r.id && t.result === "received")
+                    .map((t) => (
+                      <React.Fragment key={t.version}>
+                        {" "}
+                        ·{" "}
+                        <NavLink
+                          to={`/dive/${id}/journal?v=${t.receiptVersion}`}
+                        >
+                          {t.window} receipt v{t.receiptVersion}
+                        </NavLink>
+                      </React.Fragment>
+                    ))}
+                </p>
+              ))}
+              {pack?.trace
+                .filter((t) => t.chosen === "TX" && t.result === "received")
+                .map((t) => (
+                  <p key={t.version}>
+                    TX:{" "}
+                    <NavLink to={`/dive/${id}/journal?v=${t.receiptVersion}`}>
+                      {t.window} receipt v{t.receiptVersion}
+                    </NavLink>
+                  </p>
+                ))}
+            </details>
+          ))}
         </div>
         <ol className="col-lg-5">
           {events.map((e) => (

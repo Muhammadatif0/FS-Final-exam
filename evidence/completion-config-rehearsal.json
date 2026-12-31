@@ -1,0 +1,18 @@
+{
+  "storage": "isolated persistent SQL.js file",
+  "original": {
+    "release": "config-original",
+    "energy": 17,
+    "remaining": 0,
+    "score": 107,
+    "version": 20
+  },
+  "changed": {
+    "release": "config-changed",
+    "energy": 18,
+    "remaining": 1,
+    "score": 107,
+    "version": 20
+  },
+  "retainedOriginalUnchanged": true
+}

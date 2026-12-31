@@ -1,0 +1,15 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> nereid-mission@1.0.0 verify
+> node scripts/verify.cjs
+
+{
+  input: 'data/mirror.json (5 windows) + 50 generated dives, seeds 1-50',
+  tolerance: 1e-9,
+  mirror: {
+    best: 'TX',
+    expected: 43.62695434293885,
+    actions: [ [Object], [Object], [Object] ]
+  },
+  status: 'all agree'
+}

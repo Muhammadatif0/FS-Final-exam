@@ -1,0 +1,40 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> nereid-mission@1.0.0 test
+> node --test tests/mission.test.cjs
+
+✔ surface starts empty (1.863829ms)
+✔ clock anchors map to 0 and 20000 (0.25371ms)
+✔ clock conversion keeps full precision (0.152508ms)
+✔ collection value counted once per packet (0.288291ms)
+✔ incomplete collections list absent packets (0.199744ms)
+✔ lost send spends energy and adds no copy (0.742707ms)
+✔ sender keeps its copy (0.418592ms)
+✔ wait is free (0.269312ms)
+✔ only one packet in transit (1.043647ms)
+✔ roles are enforced (0.423884ms)
+✔ foreign fields are rejected (0.280203ms)
+✔ stale version conflicts (0.117654ms)
+✔ invalid manifest is refused (0.149719ms)
+✔ forecasts are probabilities (0.229497ms)
+✔ planner state includes underwater copies (161.24594ms)
+✔ ties prefer lower cost (225.834301ms)
+✔ policy is at least as good as the baseline (160.440859ms)
+✔ full enumeration agrees on Mirror Basin (5.728103ms)
+✔ full enumeration agrees on 20 seeded dives (9.522698ms)
+✔ removing a contact never raises the optimum (238.386646ms)
+✔ missing recording is insufficient (0.647373ms)
+✔ Janus Trench has a delayed fit using ordered distinct peaks (0.891776ms)
+✔ Mirror Basin stays ambiguous (0.920715ms)
+✔ lost packet with no later path is reported (0.36433ms)
+✔ accepted send debits energy immediately and receipt never debits twice (0.296091ms)
+✔ legacy opening rules retain receipt-time debit for replay (0.253983ms)
+✔ manifest rejects malformed identifiers, readings, geometry, anchors and duplicate collection members (1.772731ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1176.754624

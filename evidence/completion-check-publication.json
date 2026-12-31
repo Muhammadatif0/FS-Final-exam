@@ -1,0 +1,2016 @@
+{
+  "dive": "hearing-mybeqdua",
+  "version": 20,
+  "release": "completion-local",
+  "catalogue": "f424859b2ea9",
+  "manifest": {
+    "name": "The Janus Trench",
+    "energy": 17,
+    "speed": 1500,
+    "clocks": {
+      "Kite": [
+        1800,
+        21840
+      ],
+      "Bell": [
+        -3300,
+        16640
+      ],
+      "Moth": [
+        650,
+        20730
+      ]
+    },
+    "nodes": {
+      "Kite": [
+        0,
+        0
+      ],
+      "Bell": [
+        1200,
+        0
+      ],
+      "Moth": [
+        0,
+        1200
+      ],
+      "Ice": [
+        1200,
+        1200
+      ]
+    },
+    "grid": [
+      300,
+      600,
+      900,
+      1200,
+      1500
+    ],
+    "delays": [
+      0,
+      160,
+      320,
+      480
+    ],
+    "tolerance": 12,
+    "packets": [
+      {
+        "id": "TX",
+        "source": "Kite",
+        "value": 10,
+        "peaks": [
+          11820,
+          12221,
+          12922
+        ]
+      },
+      {
+        "id": "B",
+        "source": "Bell",
+        "value": 12,
+        "peaks": [
+          7700,
+          8154,
+          8555,
+          9000,
+          9250,
+          10300
+        ]
+      },
+      {
+        "id": "M",
+        "source": "Moth",
+        "value": 12,
+        "peaks": [
+          10600,
+          12459,
+          12865,
+          13500,
+          13562,
+          14900
+        ]
+      },
+      {
+        "id": "MAP",
+        "source": "Moth",
+        "value": 9
+      },
+      {
+        "id": "ICE",
+        "source": "Bell",
+        "value": 8
+      },
+      {
+        "id": "LOG",
+        "source": "Kite",
+        "value": 7
+      }
+    ],
+    "windows": [
+      {
+        "id": "W1",
+        "sender": "Kite",
+        "receiver": "Bell",
+        "cost": 1,
+        "noise": 15,
+        "range": 6,
+        "turbulence": 10
+      },
+      {
+        "id": "W2",
+        "sender": "Moth",
+        "receiver": "Bell",
+        "cost": 2,
+        "noise": 21,
+        "range": 8,
+        "turbulence": 27
+      },
+      {
+        "id": "W3",
+        "sender": "Bell",
+        "receiver": "Ice",
+        "cost": 2,
+        "noise": 17,
+        "range": 10,
+        "turbulence": 44
+      },
+      {
+        "id": "W4",
+        "sender": "Kite",
+        "receiver": "Ice",
+        "cost": 3,
+        "noise": 72,
+        "range": 21,
+        "turbulence": 61
+      },
+      {
+        "id": "W5",
+        "sender": "Moth",
+        "receiver": "Ice",
+        "cost": 3,
+        "noise": 61,
+        "range": 20,
+        "turbulence": 23
+      },
+      {
+        "id": "W6",
+        "sender": "Bell",
+        "receiver": "Ice",
+        "cost": 2,
+        "noise": 32,
+        "range": 14,
+        "turbulence": 40
+      },
+      {
+        "id": "W7",
+        "sender": "Kite",
+        "receiver": "Moth",
+        "cost": 1,
+        "noise": 9,
+        "range": 7,
+        "turbulence": 57
+      },
+      {
+        "id": "W8",
+        "sender": "Moth",
+        "receiver": "Ice",
+        "cost": 2,
+        "noise": 15,
+        "range": 12,
+        "turbulence": 19
+      },
+      {
+        "id": "W9",
+        "sender": "Bell",
+        "receiver": "Ice",
+        "cost": 2,
+        "noise": 28,
+        "range": 14,
+        "turbulence": 36
+      },
+      {
+        "id": "W10",
+        "sender": "Moth",
+        "receiver": "Ice",
+        "cost": 3,
+        "noise": 35,
+        "range": 17,
+        "turbulence": 53
+      }
+    ],
+    "sets": [
+      {
+        "id": "Trace",
+        "requires": [
+          "TX",
+          "B",
+          "M"
+        ],
+        "bonus": 38
+      },
+      {
+        "id": "Terrain",
+        "requires": [
+          "MAP",
+          "ICE"
+        ],
+        "bonus": 18
+      },
+      {
+        "id": "Provenance",
+        "requires": [
+          "TX",
+          "LOG"
+        ],
+        "bonus": 11
+      }
+    ]
+  },
+  "model": {
+    "kind": "logistic",
+    "w": [
+      5.069008873094163,
+      -3.988300141992359,
+      -1.65388632917357,
+      -2.5753844879578502
+    ],
+    "rangeScale": 25,
+    "version": "logistic-2",
+    "features": [
+      "bias",
+      "noise/100",
+      "turbulence/100",
+      "range/25"
+    ],
+    "baseRate": 0.6479166666666667,
+    "development": {
+      "constant": 0.2391500000000007,
+      "logistic": 0.1866266821862526,
+      "table": 0.19639912561946435
+    },
+    "fitBatches": "1-90",
+    "trainingRows": 1440,
+    "dataRevision": "f8461f219bd70092",
+    "command": "npm run build && npm run train",
+    "alternatives": {
+      "constant": {
+        "kind": "constant",
+        "constant": 0.6479166666666667
+      },
+      "logistic": {
+        "kind": "logistic",
+        "w": [
+          5.069008873094163,
+          -3.988300141992359,
+          -1.65388632917357,
+          -2.5753844879578502
+        ],
+        "rangeScale": 25
+      },
+      "table": {
+        "kind": "table",
+        "table": {
+          "0-0-1": 0.8768817204301075,
+          "3-0-0": 0.6496527777777777,
+          "1-2-2": 0.5041666666666667,
+          "2-2-1": 0.4675595238095238,
+          "2-0-1": 0.6702614379084968,
+          "1-0-1": 0.8579861111111112,
+          "3-2-2": 0.16244444444444445,
+          "3-2-0": 0.5133986928104575,
+          "1-0-2": 0.6833333333333333,
+          "1-1-0": 0.8295833333333335,
+          "3-0-2": 0.39971264367816095,
+          "2-1-1": 0.7361788617886179,
+          "0-0-2": 0.9055555555555557,
+          "0-1-2": 0.7256172839506173,
+          "3-1-2": 0.20407407407407407,
+          "0-0-0": 0.9436666666666668,
+          "3-1-0": 0.5883647798742139,
+          "1-1-2": 0.6142276422764228,
+          "1-2-0": 0.8404761904761906,
+          "1-0-0": 0.8961309523809524,
+          "2-2-0": 0.7314393939393941,
+          "2-0-2": 0.6040740740740741,
+          "3-2-1": 0.27902298850574714,
+          "3-1-1": 0.5268939393939394,
+          "0-2-1": 0.8608843537414966,
+          "2-1-0": 0.7236666666666668,
+          "0-2-2": 0.7441358024691359,
+          "0-1-0": 0.9055555555555557,
+          "2-1-2": 0.4918803418803419,
+          "1-2-1": 0.5950757575757576,
+          "2-0-0": 0.7770440251572328,
+          "2-2-2": 0.46623931623931625,
+          "1-1-1": 0.6806306306306307,
+          "0-1-1": 0.9017006802721089,
+          "3-0-1": 0.46073446327683615,
+          "0-2-0": 0.9295833333333334
+        },
+        "prior": 0.6479166666666667
+      }
+    }
+  },
+  "rulesVersion": 2,
+  "phase": "Published",
+  "holdings": {
+    "Kite": [
+      "TX",
+      "LOG"
+    ],
+    "Bell": [
+      "B",
+      "ICE",
+      "TX"
+    ],
+    "Moth": [
+      "M",
+      "MAP"
+    ],
+    "Ice": [
+      "B",
+      "M",
+      "TX",
+      "MAP",
+      "ICE"
+    ]
+  },
+  "energy": 0,
+  "receipts": [
+    {
+      "window": "W1",
+      "packet": "TX",
+      "result": "received"
+    },
+    {
+      "window": "W2",
+      "packet": "M",
+      "result": "lost"
+    },
+    {
+      "window": "W3",
+      "packet": "B",
+      "result": "received"
+    },
+    {
+      "window": "W4",
+      "packet": "LOG",
+      "result": "lost"
+    },
+    {
+      "window": "W5",
+      "packet": "M",
+      "result": "received"
+    },
+    {
+      "window": "W6",
+      "packet": "TX",
+      "result": "received"
+    },
+    {
+      "window": "W7",
+      "packet": "",
+      "result": "skipped"
+    },
+    {
+      "window": "W8",
+      "packet": "MAP",
+      "result": "received"
+    },
+    {
+      "window": "W9",
+      "packet": "ICE",
+      "result": "received"
+    },
+    {
+      "window": "W10",
+      "packet": "",
+      "result": "skipped"
+    }
+  ],
+  "score": {
+    "base": 51,
+    "bonuses": [
+      {
+        "id": "Trace",
+        "points": 38,
+        "absent": []
+      },
+      {
+        "id": "Terrain",
+        "points": 18,
+        "absent": []
+      },
+      {
+        "id": "Provenance",
+        "points": 0,
+        "absent": [
+          "LOG"
+        ]
+      }
+    ],
+    "total": 107
+  },
+  "missing": [
+    {
+      "packet": "LOG",
+      "heldBy": [
+        "Kite"
+      ],
+      "canStillReachIce": false
+    }
+  ],
+  "science": {
+    "readings": [
+      {
+        "id": "TX",
+        "node": "Kite",
+        "raw": [
+          11820,
+          12221,
+          12922
+        ],
+        "times": [
+          10000,
+          10400.199600798403,
+          11099.800399201597
+        ]
+      },
+      {
+        "id": "B",
+        "node": "Bell",
+        "raw": [
+          7700,
+          8154,
+          8555,
+          9000,
+          9250,
+          10300
+        ],
+        "times": [
+          11033.099297893681,
+          11488.465396188565,
+          11890.672016048144,
+          12337.011033099297,
+          12587.763289869608,
+          13640.922768304914
+        ]
+      },
+      {
+        "id": "M",
+        "node": "Moth",
+        "raw": [
+          10600,
+          12459,
+          12865,
+          13500,
+          13562,
+          14900
+        ],
+        "times": [
+          9910.358565737051,
+          11761.95219123506,
+          12166.334661354582,
+          12798.804780876493,
+          12860.557768924304,
+          14193.227091633466
+        ]
+      }
+    ],
+    "fits": [
+      {
+        "x": 900,
+        "y": 600,
+        "delay": 320,
+        "rms": 1.9280014257164995,
+        "records": [
+          {
+            "id": "B",
+            "node": "Bell",
+            "matches": [
+              {
+                "peak": 2,
+                "target": 11488.323850592757,
+                "observed": 11488.465396188565,
+                "residual": 0.14154559580856585
+              },
+              {
+                "peak": 3,
+                "target": 11888.52345139116,
+                "observed": 11890.672016048144,
+                "residual": 2.148564656983581
+              },
+              {
+                "peak": 5,
+                "target": 12588.124249794353,
+                "observed": 12587.763289869608,
+                "residual": -0.3609599247447477
+              }
+            ]
+          },
+          {
+            "id": "M",
+            "node": "Moth",
+            "matches": [
+              {
+                "peak": 2,
+                "target": 11762.220510185596,
+                "observed": 11761.95219123506,
+                "residual": -0.2683189505369228
+              },
+              {
+                "peak": 3,
+                "target": 12162.420110984,
+                "observed": 12166.334661354582,
+                "residual": 3.9145503705822193
+              },
+              {
+                "peak": 5,
+                "target": 12862.020909387193,
+                "observed": 12860.557768924304,
+                "residual": -1.4631404628889868
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "verdict": "Delayed",
+    "absent": [],
+    "uncertainty": {
+      "x": [
+        900,
+        900
+      ],
+      "y": [
+        600,
+        600
+      ],
+      "delay": [
+        320,
+        320
+      ]
+    }
+  },
+  "trace": [
+    {
+      "version": 2,
+      "window": "W1",
+      "operator": "pilot",
+      "chosen": "TX",
+      "recommended": "TX",
+      "forecast": 0.9755717376517274,
+      "result": "received",
+      "receiptVersion": 3,
+      "receiptActor": "relay",
+      "receiptKey": "a976e270-0288-48ea-8f47-0d573409a7c5"
+    },
+    {
+      "version": 4,
+      "window": "W2",
+      "operator": "pilot",
+      "chosen": "M",
+      "recommended": "WAIT",
+      "forecast": null,
+      "result": "lost",
+      "receiptVersion": 5,
+      "receiptActor": "relay",
+      "receiptKey": "f53cde35-3eaf-49d4-b7c8-9289b8cfbbf0"
+    },
+    {
+      "version": 6,
+      "window": "W3",
+      "operator": "pilot",
+      "chosen": "B",
+      "recommended": "TX",
+      "forecast": 0.9329638275437916,
+      "result": "received",
+      "receiptVersion": 7,
+      "receiptActor": "relay",
+      "receiptKey": "708bde07-5747-480f-985e-7d67712bd31e"
+    },
+    {
+      "version": 8,
+      "window": "W4",
+      "operator": "pilot",
+      "chosen": "LOG",
+      "recommended": "LOG",
+      "forecast": 0.27393257960012435,
+      "result": "lost",
+      "receiptVersion": 9,
+      "receiptActor": "relay",
+      "receiptKey": "6152876f-2bb5-438a-8d2b-58e8b720193a"
+    },
+    {
+      "version": 10,
+      "window": "W5",
+      "operator": "pilot",
+      "chosen": "M",
+      "recommended": "WAIT",
+      "forecast": null,
+      "result": "received",
+      "receiptVersion": 11,
+      "receiptActor": "relay",
+      "receiptKey": "ec825138-ec9e-42ee-b4e4-01a780148a63"
+    },
+    {
+      "version": 12,
+      "window": "W6",
+      "operator": "pilot",
+      "chosen": "TX",
+      "recommended": "TX",
+      "forecast": 0.8440903653845537,
+      "result": "received",
+      "receiptVersion": 13,
+      "receiptActor": "relay",
+      "receiptKey": "05ad6716-84c8-47fb-a409-ae5f0984d4c3"
+    },
+    {
+      "version": 14,
+      "window": "W7",
+      "operator": "pilot",
+      "chosen": "WAIT",
+      "recommended": "WAIT",
+      "forecast": null,
+      "result": "skipped",
+      "receiptVersion": null
+    },
+    {
+      "version": 15,
+      "window": "W8",
+      "operator": "pilot",
+      "chosen": "MAP",
+      "recommended": "MAP",
+      "forecast": 0.9488428486929836,
+      "result": "received",
+      "receiptVersion": 16,
+      "receiptActor": "relay",
+      "receiptKey": "71752760-6f43-49b6-8dce-35ed72bbef4f"
+    },
+    {
+      "version": 17,
+      "window": "W9",
+      "operator": "pilot",
+      "chosen": "ICE",
+      "recommended": "ICE",
+      "forecast": 0.8715429390512921,
+      "result": "received",
+      "receiptVersion": 18,
+      "receiptActor": "relay",
+      "receiptKey": "adfe3abb-8c18-4c21-b815-a4847cce423c"
+    },
+    {
+      "version": 19,
+      "window": "W10",
+      "operator": "pilot",
+      "chosen": "WAIT",
+      "recommended": "WAIT",
+      "forecast": null,
+      "result": "skipped",
+      "receiptVersion": null
+    }
+  ],
+  "events": [
+    {
+      "seq": 4,
+      "dive": "hearing-mybeqdua",
+      "version": 1,
+      "actor": "pilot",
+      "key": "2fe412b3-e89d-4f22-b7c0-560cfb474361",
+      "command": {
+        "key": "2fe412b3-e89d-4f22-b7c0-560cfb474361",
+        "version": 0,
+        "action": "launch"
+      },
+      "snapshot": {
+        "copies": {
+          "Kite": [
+            "TX",
+            "LOG"
+          ],
+          "Bell": [
+            "B",
+            "ICE"
+          ],
+          "Moth": [
+            "M",
+            "MAP"
+          ],
+          "Ice": []
+        },
+        "step": 0,
+        "energy": 17,
+        "phase": "Open",
+        "version": 1,
+        "pending": "",
+        "receipts": []
+      },
+      "catalogue": "f424859b2ea9",
+      "model": "logistic-2",
+      "at": "2026-12-31T10:14:43.430Z"
+    },
+    {
+      "seq": 5,
+      "dive": "hearing-mybeqdua",
+      "version": 2,
+      "actor": "pilot",
+      "key": "f820a05a-4e6d-48aa-817a-787b5792a956",
+      "command": {
+        "key": "f820a05a-4e6d-48aa-817a-787b5792a956",
+        "version": 1,
+        "action": "send",
+        "packet": "TX"
+      },
+      "snapshot": {
+        "copies": {
+          "Kite": [
+            "TX",
+            "LOG"
+          ],
+          "Bell": [
+            "B",
+            "ICE"
+          ],
+          "Moth": [
+            "M",
+            "MAP"
+          ],
+          "Ice": []
+        },
+        "step": 0,
+        "energy": 16,
+        "phase": "InTransit",
+        "version": 2,
+        "pending": "TX",
+        "receipts": []
+      },
+      "catalogue": "f424859b2ea9",
+      "model": "logistic-2",
+      "at": "2026-12-31T10:14:43.438Z"
+    },
+    {
+      "seq": 6,
+      "dive": "hearing-mybeqdua",
+      "version": 3,
+      "actor": "relay",
+      "key": "a976e270-0288-48ea-8f47-0d573409a7c5",
+      "command": {
+        "key": "a976e270-0288-48ea-8f47-0d573409a7c5",
+        "version": 2,
+        "action": "resolve",
+        "outcome": "received"
+      },
+      "snapshot": {
+        "copies": {
+          "Kite": [
+            "TX",
+            "LOG"
+          ],
+          "Bell": [
+            "B",
+            "ICE",
+            "TX"
+          ],
+          "Moth": [
+            "M",
+            "MAP"
+          ],
+          "Ice": []
+        },
+        "step": 1,
+        "energy": 16,
+        "phase": "Open",
+        "version": 3,
+        "pending": "",
+        "receipts": [
+          {
+            "window": "W1",
+            "packet": "TX",
+            "result": "received"
+          }
+        ]
+      },
+      "catalogue": "f424859b2ea9",
+      "model": "logistic-2",
+      "at": "2026-12-31T10:14:43.445Z"
+    },
+    {
+      "seq": 7,
+      "dive": "hearing-mybeqdua",
+      "version": 4,
+      "actor": "pilot",
+      "key": "af8f8647-89ce-4211-a327-98a0dfed9be6",
+      "command": {
+        "key": "af8f8647-89ce-4211-a327-98a0dfed9be6",
+        "version": 3,
+        "action": "send",
+        "packet": "M"
+      },
+      "snapshot": {
+        "copies": {
+          "Kite": [
+            "TX",
+            "LOG"
+          ],
+          "Bell": [
+            "B",
+            "ICE",
+            "TX"
+          ],
+          "Moth": [
+            "M",
+            "MAP"
+          ],
+          "Ice": []
+        },
+        "step": 1,
+        "energy": 14,
+        "phase": "InTransit",
+        "version": 4,
+        "pending": "M",
+        "receipts": [
+          {
+            "window": "W1",
+            "packet": "TX",
+            "result": "received"
+          }
+        ]
+      },
+      "catalogue": "f424859b2ea9",
+      "model": "logistic-2",
+      "at": "2026-12-31T10:14:43.453Z"
+    },
+    {
+      "seq": 8,
+      "dive": "hearing-mybeqdua",
+      "version": 5,
+      "actor": "relay",
+      "key": "f53cde35-3eaf-49d4-b7c8-9289b8cfbbf0",
+      "command": {
+        "key": "f53cde35-3eaf-49d4-b7c8-9289b8cfbbf0",
+        "version": 4,
+        "action": "resolve",
+        "outcome": "lost"
+      },
+      "snapshot": {
+        "copies": {
+          "Kite": [
+            "TX",
+            "LOG"
+          ],
+          "Bell": [
+            "B",
+            "ICE",
+            "TX"
+          ],
+          "Moth": [
+            "M",
+            "MAP"
+          ],
+          "Ice": []
+        },
+        "step": 2,
+        "energy": 14,
+        "phase": "Open",
+        "version": 5,
+        "pending": "",
+        "receipts": [
+          {
+            "window": "W1",
+            "packet": "TX",
+            "result": "received"
+          },
+          {
+            "window": "W2",
+            "packet": "M",
+            "result": "lost"
+          }
+        ]
+      },
+      "catalogue": "f424859b2ea9",
+      "model": "logistic-2",
+      "at": "2026-12-31T10:14:43.462Z"
+    },
+    {
+      "seq": 9,
+      "dive": "hearing-mybeqdua",
+      "version": 6,
+      "actor": "pilot",
+      "key": "d76e51f6-015c-4d39-9497-03df47bc95d9",
+      "command": {
+        "key": "d76e51f6-015c-4d39-9497-03df47bc95d9",
+        "version": 5,
+        "action": "send",
+        "packet": "B"
+      },
+      "snapshot": {
+        "copies": {
+          "Kite": [
+            "TX",
+            "LOG"
+          ],
+          "Bell": [
+            "B",
+            "ICE",
+            "TX"
+          ],
+          "Moth": [
+            "M",
+            "MAP"
+          ],
+          "Ice": []
+        },
+        "step": 2,
+        "energy": 12,
+        "phase": "InTransit",
+        "version": 6,
+        "pending": "B",
+        "receipts": [
+          {
+            "window": "W1",
+            "packet": "TX",
+            "result": "received"
+          },
+          {
+            "window": "W2",
+            "packet": "M",
+            "result": "lost"
+          }
+        ]
+      },
+      "catalogue": "f424859b2ea9",
+      "model": "logistic-2",
+      "at": "2026-12-31T10:14:43.470Z"
+    },
+    {
+      "seq": 10,
+      "dive": "hearing-mybeqdua",
+      "version": 7,
+      "actor": "relay",
+      "key": "708bde07-5747-480f-985e-7d67712bd31e",
+      "command": {
+        "key": "708bde07-5747-480f-985e-7d67712bd31e",
+        "version": 6,
+        "action": "resolve",
+        "outcome": "received"
+      },
+      "snapshot": {
+        "copies": {
+          "Kite": [
+            "TX",
+            "LOG"
+          ],
+          "Bell": [
+            "B",
+            "ICE",
+            "TX"
+          ],
+          "Moth": [
+            "M",
+            "MAP"
+          ],
+          "Ice": [
+            "B"
+          ]
+        },
+        "step": 3,
+        "energy": 12,
+        "phase": "Open",
+        "version": 7,
+        "pending": "",
+        "receipts": [
+          {
+            "window": "W1",
+            "packet": "TX",
+            "result": "received"
+          },
+          {
+            "window": "W2",
+            "packet": "M",
+            "result": "lost"
+          },
+          {
+            "window": "W3",
+            "packet": "B",
+            "result": "received"
+          }
+        ]
+      },
+      "catalogue": "f424859b2ea9",
+      "model": "logistic-2",
+      "at": "2026-12-31T10:14:43.476Z"
+    },
+    {
+      "seq": 11,
+      "dive": "hearing-mybeqdua",
+      "version": 8,
+      "actor": "pilot",
+      "key": "69cff2e0-c153-43d8-95cd-1b831a9ca6e7",
+      "command": {
+        "key": "69cff2e0-c153-43d8-95cd-1b831a9ca6e7",
+        "version": 7,
+        "action": "send",
+        "packet": "LOG"
+      },
+      "snapshot": {
+        "copies": {
+          "Kite": [
+            "TX",
+            "LOG"
+          ],
+          "Bell": [
+            "B",
+            "ICE",
+            "TX"
+          ],
+          "Moth": [
+            "M",
+            "MAP"
+          ],
+          "Ice": [
+            "B"
+          ]
+        },
+        "step": 3,
+        "energy": 9,
+        "phase": "InTransit",
+        "version": 8,
+        "pending": "LOG",
+        "receipts": [
+          {
+            "window": "W1",
+            "packet": "TX",
+            "result": "received"
+          },
+          {
+            "window": "W2",
+            "packet": "M",
+            "result": "lost"
+          },
+          {
+            "window": "W3",
+            "packet": "B",
+            "result": "received"
+          }
+        ]
+      },
+      "catalogue": "f424859b2ea9",
+      "model": "logistic-2",
+      "at": "2026-12-31T10:14:43.485Z"
+    },
+    {
+      "seq": 12,
+      "dive": "hearing-mybeqdua",
+      "version": 9,
+      "actor": "relay",
+      "key": "6152876f-2bb5-438a-8d2b-58e8b720193a",
+      "command": {
+        "key": "6152876f-2bb5-438a-8d2b-58e8b720193a",
+        "version": 8,
+        "action": "resolve",
+        "outcome": "lost"
+      },
+      "snapshot": {
+        "copies": {
+          "Kite": [
+            "TX",
+            "LOG"
+          ],
+          "Bell": [
+            "B",
+            "ICE",
+            "TX"
+          ],
+          "Moth": [
+            "M",
+            "MAP"
+          ],
+          "Ice": [
+            "B"
+          ]
+        },
+        "step": 4,
+        "energy": 9,
+        "phase": "Open",
+        "version": 9,
+        "pending": "",
+        "receipts": [
+          {
+            "window": "W1",
+            "packet": "TX",
+            "result": "received"
+          },
+          {
+            "window": "W2",
+            "packet": "M",
+            "result": "lost"
+          },
+          {
+            "window": "W3",
+            "packet": "B",
+            "result": "received"
+          },
+          {
+            "window": "W4",
+            "packet": "LOG",
+            "result": "lost"
+          }
+        ]
+      },
+      "catalogue": "f424859b2ea9",
+      "model": "logistic-2",
+      "at": "2026-12-31T10:14:43.493Z"
+    },
+    {
+      "seq": 13,
+      "dive": "hearing-mybeqdua",
+      "version": 10,
+      "actor": "pilot",
+      "key": "6ed7ba2f-abd6-4bfb-aa73-07100541ab49",
+      "command": {
+        "key": "6ed7ba2f-abd6-4bfb-aa73-07100541ab49",
+        "version": 9,
+        "action": "send",
+        "packet": "M"
+      },
+      "snapshot": {
+        "copies": {
+          "Kite": [
+            "TX",
+            "LOG"
+          ],
+          "Bell": [
+            "B",
+            "ICE",
+            "TX"
+          ],
+          "Moth": [
+            "M",
+            "MAP"
+          ],
+          "Ice": [
+            "B"
+          ]
+        },
+        "step": 4,
+        "energy": 6,
+        "phase": "InTransit",
+        "version": 10,
+        "pending": "M",
+        "receipts": [
+          {
+            "window": "W1",
+            "packet": "TX",
+            "result": "received"
+          },
+          {
+            "window": "W2",
+            "packet": "M",
+            "result": "lost"
+          },
+          {
+            "window": "W3",
+            "packet": "B",
+            "result": "received"
+          },
+          {
+            "window": "W4",
+            "packet": "LOG",
+            "result": "lost"
+          }
+        ]
+      },
+      "catalogue": "f424859b2ea9",
+      "model": "logistic-2",
+      "at": "2026-12-31T10:14:43.505Z"
+    },
+    {
+      "seq": 14,
+      "dive": "hearing-mybeqdua",
+      "version": 11,
+      "actor": "relay",
+      "key": "ec825138-ec9e-42ee-b4e4-01a780148a63",
+      "command": {
+        "key": "ec825138-ec9e-42ee-b4e4-01a780148a63",
+        "version": 10,
+        "action": "resolve",
+        "outcome": "received"
+      },
+      "snapshot": {
+        "copies": {
+          "Kite": [
+            "TX",
+            "LOG"
+          ],
+          "Bell": [
+            "B",
+            "ICE",
+            "TX"
+          ],
+          "Moth": [
+            "M",
+            "MAP"
+          ],
+          "Ice": [
+            "B",
+            "M"
+          ]
+        },
+        "step": 5,
+        "energy": 6,
+        "phase": "Open",
+        "version": 11,
+        "pending": "",
+        "receipts": [
+          {
+            "window": "W1",
+            "packet": "TX",
+            "result": "received"
+          },
+          {
+            "window": "W2",
+            "packet": "M",
+            "result": "lost"
+          },
+          {
+            "window": "W3",
+            "packet": "B",
+            "result": "received"
+          },
+          {
+            "window": "W4",
+            "packet": "LOG",
+            "result": "lost"
+          },
+          {
+            "window": "W5",
+            "packet": "M",
+            "result": "received"
+          }
+        ]
+      },
+      "catalogue": "f424859b2ea9",
+      "model": "logistic-2",
+      "at": "2026-12-31T10:14:43.514Z"
+    },
+    {
+      "seq": 15,
+      "dive": "hearing-mybeqdua",
+      "version": 12,
+      "actor": "pilot",
+      "key": "7d0b4863-a2ad-4c1e-b120-d7a1c21844f4",
+      "command": {
+        "key": "7d0b4863-a2ad-4c1e-b120-d7a1c21844f4",
+        "version": 11,
+        "action": "send",
+        "packet": "TX"
+      },
+      "snapshot": {
+        "copies": {
+          "Kite": [
+            "TX",
+            "LOG"
+          ],
+          "Bell": [
+            "B",
+            "ICE",
+            "TX"
+          ],
+          "Moth": [
+            "M",
+            "MAP"
+          ],
+          "Ice": [
+            "B",
+            "M"
+          ]
+        },
+        "step": 5,
+        "energy": 4,
+        "phase": "InTransit",
+        "version": 12,
+        "pending": "TX",
+        "receipts": [
+          {
+            "window": "W1",
+            "packet": "TX",
+            "result": "received"
+          },
+          {
+            "window": "W2",
+            "packet": "M",
+            "result": "lost"
+          },
+          {
+            "window": "W3",
+            "packet": "B",
+            "result": "received"
+          },
+          {
+            "window": "W4",
+            "packet": "LOG",
+            "result": "lost"
+          },
+          {
+            "window": "W5",
+            "packet": "M",
+            "result": "received"
+          }
+        ]
+      },
+      "catalogue": "f424859b2ea9",
+      "model": "logistic-2",
+      "at": "2026-12-31T10:14:43.524Z"
+    },
+    {
+      "seq": 16,
+      "dive": "hearing-mybeqdua",
+      "version": 13,
+      "actor": "relay",
+      "key": "05ad6716-84c8-47fb-a409-ae5f0984d4c3",
+      "command": {
+        "key": "05ad6716-84c8-47fb-a409-ae5f0984d4c3",
+        "version": 12,
+        "action": "resolve",
+        "outcome": "received"
+      },
+      "snapshot": {
+        "copies": {
+          "Kite": [
+            "TX",
+            "LOG"
+          ],
+          "Bell": [
+            "B",
+            "ICE",
+            "TX"
+          ],
+          "Moth": [
+            "M",
+            "MAP"
+          ],
+          "Ice": [
+            "B",
+            "M",
+            "TX"
+          ]
+        },
+        "step": 6,
+        "energy": 4,
+        "phase": "Open",
+        "version": 13,
+        "pending": "",
+        "receipts": [
+          {
+            "window": "W1",
+            "packet": "TX",
+            "result": "received"
+          },
+          {
+            "window": "W2",
+            "packet": "M",
+            "result": "lost"
+          },
+          {
+            "window": "W3",
+            "packet": "B",
+            "result": "received"
+          },
+          {
+            "window": "W4",
+            "packet": "LOG",
+            "result": "lost"
+          },
+          {
+            "window": "W5",
+            "packet": "M",
+            "result": "received"
+          },
+          {
+            "window": "W6",
+            "packet": "TX",
+            "result": "received"
+          }
+        ]
+      },
+      "catalogue": "f424859b2ea9",
+      "model": "logistic-2",
+      "at": "2026-12-31T10:14:43.532Z"
+    },
+    {
+      "seq": 17,
+      "dive": "hearing-mybeqdua",
+      "version": 14,
+      "actor": "pilot",
+      "key": "0c114a10-a9c6-4935-a52e-ba09228032f2",
+      "command": {
+        "key": "0c114a10-a9c6-4935-a52e-ba09228032f2",
+        "version": 13,
+        "action": "wait"
+      },
+      "snapshot": {
+        "copies": {
+          "Kite": [
+            "TX",
+            "LOG"
+          ],
+          "Bell": [
+            "B",
+            "ICE",
+            "TX"
+          ],
+          "Moth": [
+            "M",
+            "MAP"
+          ],
+          "Ice": [
+            "B",
+            "M",
+            "TX"
+          ]
+        },
+        "step": 7,
+        "energy": 4,
+        "phase": "Open",
+        "version": 14,
+        "pending": "",
+        "receipts": [
+          {
+            "window": "W1",
+            "packet": "TX",
+            "result": "received"
+          },
+          {
+            "window": "W2",
+            "packet": "M",
+            "result": "lost"
+          },
+          {
+            "window": "W3",
+            "packet": "B",
+            "result": "received"
+          },
+          {
+            "window": "W4",
+            "packet": "LOG",
+            "result": "lost"
+          },
+          {
+            "window": "W5",
+            "packet": "M",
+            "result": "received"
+          },
+          {
+            "window": "W6",
+            "packet": "TX",
+            "result": "received"
+          },
+          {
+            "window": "W7",
+            "packet": "",
+            "result": "skipped"
+          }
+        ]
+      },
+      "catalogue": "f424859b2ea9",
+      "model": "logistic-2",
+      "at": "2026-12-31T10:14:43.542Z"
+    },
+    {
+      "seq": 18,
+      "dive": "hearing-mybeqdua",
+      "version": 15,
+      "actor": "pilot",
+      "key": "8c22e8fb-b722-45a4-ae07-15a1d3026f61",
+      "command": {
+        "key": "8c22e8fb-b722-45a4-ae07-15a1d3026f61",
+        "version": 14,
+        "action": "send",
+        "packet": "MAP"
+      },
+      "snapshot": {
+        "copies": {
+          "Kite": [
+            "TX",
+            "LOG"
+          ],
+          "Bell": [
+            "B",
+            "ICE",
+            "TX"
+          ],
+          "Moth": [
+            "M",
+            "MAP"
+          ],
+          "Ice": [
+            "B",
+            "M",
+            "TX"
+          ]
+        },
+        "step": 7,
+        "energy": 2,
+        "phase": "InTransit",
+        "version": 15,
+        "pending": "MAP",
+        "receipts": [
+          {
+            "window": "W1",
+            "packet": "TX",
+            "result": "received"
+          },
+          {
+            "window": "W2",
+            "packet": "M",
+            "result": "lost"
+          },
+          {
+            "window": "W3",
+            "packet": "B",
+            "result": "received"
+          },
+          {
+            "window": "W4",
+            "packet": "LOG",
+            "result": "lost"
+          },
+          {
+            "window": "W5",
+            "packet": "M",
+            "result": "received"
+          },
+          {
+            "window": "W6",
+            "packet": "TX",
+            "result": "received"
+          },
+          {
+            "window": "W7",
+            "packet": "",
+            "result": "skipped"
+          }
+        ]
+      },
+      "catalogue": "f424859b2ea9",
+      "model": "logistic-2",
+      "at": "2026-12-31T10:14:43.552Z"
+    },
+    {
+      "seq": 19,
+      "dive": "hearing-mybeqdua",
+      "version": 16,
+      "actor": "relay",
+      "key": "71752760-6f43-49b6-8dce-35ed72bbef4f",
+      "command": {
+        "key": "71752760-6f43-49b6-8dce-35ed72bbef4f",
+        "version": 15,
+        "action": "resolve",
+        "outcome": "received"
+      },
+      "snapshot": {
+        "copies": {
+          "Kite": [
+            "TX",
+            "LOG"
+          ],
+          "Bell": [
+            "B",
+            "ICE",
+            "TX"
+          ],
+          "Moth": [
+            "M",
+            "MAP"
+          ],
+          "Ice": [
+            "B",
+            "M",
+            "TX",
+            "MAP"
+          ]
+        },
+        "step": 8,
+        "energy": 2,
+        "phase": "Open",
+        "version": 16,
+        "pending": "",
+        "receipts": [
+          {
+            "window": "W1",
+            "packet": "TX",
+            "result": "received"
+          },
+          {
+            "window": "W2",
+            "packet": "M",
+            "result": "lost"
+          },
+          {
+            "window": "W3",
+            "packet": "B",
+            "result": "received"
+          },
+          {
+            "window": "W4",
+            "packet": "LOG",
+            "result": "lost"
+          },
+          {
+            "window": "W5",
+            "packet": "M",
+            "result": "received"
+          },
+          {
+            "window": "W6",
+            "packet": "TX",
+            "result": "received"
+          },
+          {
+            "window": "W7",
+            "packet": "",
+            "result": "skipped"
+          },
+          {
+            "window": "W8",
+            "packet": "MAP",
+            "result": "received"
+          }
+        ]
+      },
+      "catalogue": "f424859b2ea9",
+      "model": "logistic-2",
+      "at": "2026-12-31T10:14:43.562Z"
+    },
+    {
+      "seq": 20,
+      "dive": "hearing-mybeqdua",
+      "version": 17,
+      "actor": "pilot",
+      "key": "6681c7a8-e801-4517-a0dc-0fe337b88ded",
+      "command": {
+        "key": "6681c7a8-e801-4517-a0dc-0fe337b88ded",
+        "version": 16,
+        "action": "send",
+        "packet": "ICE"
+      },
+      "snapshot": {
+        "copies": {
+          "Kite": [
+            "TX",
+            "LOG"
+          ],
+          "Bell": [
+            "B",
+            "ICE",
+            "TX"
+          ],
+          "Moth": [
+            "M",
+            "MAP"
+          ],
+          "Ice": [
+            "B",
+            "M",
+            "TX",
+            "MAP"
+          ]
+        },
+        "step": 8,
+        "energy": 0,
+        "phase": "InTransit",
+        "version": 17,
+        "pending": "ICE",
+        "receipts": [
+          {
+            "window": "W1",
+            "packet": "TX",
+            "result": "received"
+          },
+          {
+            "window": "W2",
+            "packet": "M",
+            "result": "lost"
+          },
+          {
+            "window": "W3",
+            "packet": "B",
+            "result": "received"
+          },
+          {
+            "window": "W4",
+            "packet": "LOG",
+            "result": "lost"
+          },
+          {
+            "window": "W5",
+            "packet": "M",
+            "result": "received"
+          },
+          {
+            "window": "W6",
+            "packet": "TX",
+            "result": "received"
+          },
+          {
+            "window": "W7",
+            "packet": "",
+            "result": "skipped"
+          },
+          {
+            "window": "W8",
+            "packet": "MAP",
+            "result": "received"
+          }
+        ]
+      },
+      "catalogue": "f424859b2ea9",
+      "model": "logistic-2",
+      "at": "2026-12-31T10:14:43.569Z"
+    },
+    {
+      "seq": 21,
+      "dive": "hearing-mybeqdua",
+      "version": 18,
+      "actor": "relay",
+      "key": "adfe3abb-8c18-4c21-b815-a4847cce423c",
+      "command": {
+        "key": "adfe3abb-8c18-4c21-b815-a4847cce423c",
+        "version": 17,
+        "action": "resolve",
+        "outcome": "received"
+      },
+      "snapshot": {
+        "copies": {
+          "Kite": [
+            "TX",
+            "LOG"
+          ],
+          "Bell": [
+            "B",
+            "ICE",
+            "TX"
+          ],
+          "Moth": [
+            "M",
+            "MAP"
+          ],
+          "Ice": [
+            "B",
+            "M",
+            "TX",
+            "MAP",
+            "ICE"
+          ]
+        },
+        "step": 9,
+        "energy": 0,
+        "phase": "Open",
+        "version": 18,
+        "pending": "",
+        "receipts": [
+          {
+            "window": "W1",
+            "packet": "TX",
+            "result": "received"
+          },
+          {
+            "window": "W2",
+            "packet": "M",
+            "result": "lost"
+          },
+          {
+            "window": "W3",
+            "packet": "B",
+            "result": "received"
+          },
+          {
+            "window": "W4",
+            "packet": "LOG",
+            "result": "lost"
+          },
+          {
+            "window": "W5",
+            "packet": "M",
+            "result": "received"
+          },
+          {
+            "window": "W6",
+            "packet": "TX",
+            "result": "received"
+          },
+          {
+            "window": "W7",
+            "packet": "",
+            "result": "skipped"
+          },
+          {
+            "window": "W8",
+            "packet": "MAP",
+            "result": "received"
+          },
+          {
+            "window": "W9",
+            "packet": "ICE",
+            "result": "received"
+          }
+        ]
+      },
+      "catalogue": "f424859b2ea9",
+      "model": "logistic-2",
+      "at": "2026-12-31T10:14:43.576Z"
+    },
+    {
+      "seq": 22,
+      "dive": "hearing-mybeqdua",
+      "version": 19,
+      "actor": "pilot",
+      "key": "7789a278-ad75-4ffe-ba40-e334ffe62f26",
+      "command": {
+        "key": "7789a278-ad75-4ffe-ba40-e334ffe62f26",
+        "version": 18,
+        "action": "wait"
+      },
+      "snapshot": {
+        "copies": {
+          "Kite": [
+            "TX",
+            "LOG"
+          ],
+          "Bell": [
+            "B",
+            "ICE",
+            "TX"
+          ],
+          "Moth": [
+            "M",
+            "MAP"
+          ],
+          "Ice": [
+            "B",
+            "M",
+            "TX",
+            "MAP",
+            "ICE"
+          ]
+        },
+        "step": 10,
+        "energy": 0,
+        "phase": "Review",
+        "version": 19,
+        "pending": "",
+        "receipts": [
+          {
+            "window": "W1",
+            "packet": "TX",
+            "result": "received"
+          },
+          {
+            "window": "W2",
+            "packet": "M",
+            "result": "lost"
+          },
+          {
+            "window": "W3",
+            "packet": "B",
+            "result": "received"
+          },
+          {
+            "window": "W4",
+            "packet": "LOG",
+            "result": "lost"
+          },
+          {
+            "window": "W5",
+            "packet": "M",
+            "result": "received"
+          },
+          {
+            "window": "W6",
+            "packet": "TX",
+            "result": "received"
+          },
+          {
+            "window": "W7",
+            "packet": "",
+            "result": "skipped"
+          },
+          {
+            "window": "W8",
+            "packet": "MAP",
+            "result": "received"
+          },
+          {
+            "window": "W9",
+            "packet": "ICE",
+            "result": "received"
+          },
+          {
+            "window": "W10",
+            "packet": "",
+            "result": "skipped"
+          }
+        ]
+      },
+      "catalogue": "f424859b2ea9",
+      "model": "logistic-2",
+      "at": "2026-12-31T10:14:43.586Z"
+    },
+    {
+      "seq": 23,
+      "dive": "hearing-mybeqdua",
+      "version": 20,
+      "actor": "scientist",
+      "key": "9db5d663-86d7-4e0a-b9d4-740b9126d5de",
+      "command": {
+        "key": "9db5d663-86d7-4e0a-b9d4-740b9126d5de",
+        "version": 19,
+        "action": "publish"
+      },
+      "snapshot": {
+        "copies": {
+          "Kite": [
+            "TX",
+            "LOG"
+          ],
+          "Bell": [
+            "B",
+            "ICE",
+            "TX"
+          ],
+          "Moth": [
+            "M",
+            "MAP"
+          ],
+          "Ice": [
+            "B",
+            "M",
+            "TX",
+            "MAP",
+            "ICE"
+          ]
+        },
+        "step": 10,
+        "energy": 0,
+        "phase": "Published",
+        "version": 20,
+        "pending": "",
+        "receipts": [
+          {
+            "window": "W1",
+            "packet": "TX",
+            "result": "received"
+          },
+          {
+            "window": "W2",
+            "packet": "M",
+            "result": "lost"
+          },
+          {
+            "window": "W3",
+            "packet": "B",
+            "result": "received"
+          },
+          {
+            "window": "W4",
+            "packet": "LOG",
+            "result": "lost"
+          },
+          {
+            "window": "W5",
+            "packet": "M",
+            "result": "received"
+          },
+          {
+            "window": "W6",
+            "packet": "TX",
+            "result": "received"
+          },
+          {
+            "window": "W7",
+            "packet": "",
+            "result": "skipped"
+          },
+          {
+            "window": "W8",
+            "packet": "MAP",
+            "result": "received"
+          },
+          {
+            "window": "W9",
+            "packet": "ICE",
+            "result": "received"
+          },
+          {
+            "window": "W10",
+            "packet": "",
+            "result": "skipped"
+          }
+        ]
+      },
+      "catalogue": "f424859b2ea9",
+      "model": "logistic-2",
+      "at": "2026-12-31T10:14:43.595Z"
+    }
+  ]
+}

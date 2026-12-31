@@ -42,8 +42,19 @@ export class Command {
   @IsIn(["received", "lost"])
   outcome?: string;
 }
-export type Frozen = { manifest: Mission; model: Model };
-export const current: Frozen = { manifest: mission, model };
+// Older exports omitted rulesVersion; retain their receipt-time debit semantics for replay.
+export type Frozen = {
+  manifest: Mission;
+  model: Model;
+  rulesVersion?: number;
+  release?: string;
+};
+export const current: Frozen = {
+  manifest: mission,
+  model,
+  rulesVersion: 2,
+  release: process.env.RELEASE_ID || "local",
+};
 export type Receipt = { window: string; packet: string; result: string };
 export type State = Position & {
   version: number;
@@ -107,6 +118,7 @@ export function decide(
   } else if (c.action === "send" && s.phase === "Open" && w) {
     if (!available(s, m).includes(c.packet!))
       throw new ConflictException("Packet cannot be sent in this window");
+    if (f.rulesVersion === 2) s.energy -= w.cost;
     s.pending = c.packet!;
     s.phase = "InTransit";
   } else if (
@@ -118,7 +130,9 @@ export function decide(
       packet: s.pending,
       result: c.outcome || "skipped",
     });
-    Object.assign(s, advance(s, s.pending, c.outcome === "received", m));
+    const next = advance(s, s.pending, c.outcome === "received", m);
+    if (s.pending && f.rulesVersion === 2) next.energy += w.cost;
+    Object.assign(s, next);
     s.pending = "";
     s.phase = s.step === m.windows.length ? "Review" : "Open";
   } else if (c.action === "publish" && s.phase === "Review")
@@ -138,7 +152,17 @@ export function missing(s: State, f: Frozen = current) {
         s.copies[n].includes(p.id),
       );
       const reach = new Map(holders.map((n) => [n, s.energy]));
-      for (const w of m.windows.slice(s.step)) {
+      if (s.phase === "InTransit") {
+        const pendingWindow = m.windows[s.step];
+        if (f.rulesVersion !== 2) {
+          for (const n of holders) reach.set(n, s.energy - pendingWindow.cost);
+        }
+        if (s.pending === p.id)
+          reach.set(pendingWindow.receiver, reach.get(pendingWindow.sender)!);
+      }
+      for (const w of m.windows.slice(
+        s.step + (s.phase === "InTransit" ? 1 : 0),
+      )) {
         const e = reach.get(w.sender);
         if (e !== undefined && e >= w.cost)
           reach.set(
@@ -159,7 +183,8 @@ export function view(s: State, f: Frozen = current) {
   return {
     ...s,
     window: m.windows[s.step] || null,
-    available: available(s, m),
+    available: s.phase === "Open" ? available(s, m) : [],
+    rulesVersion: f.rulesVersion ?? 1,
     score: value(s.copies.Ice, m),
     science: reconstruct(s.copies.Ice, m),
     missing: missing(s, f),

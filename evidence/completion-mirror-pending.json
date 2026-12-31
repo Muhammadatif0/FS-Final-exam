@@ -1,0 +1,469 @@
+{
+  "dive": "check-mybeqev5",
+  "version": 2,
+  "release": "completion-local",
+  "catalogue": "b801b8ef56e7",
+  "manifest": {
+    "name": "Mirror Basin",
+    "energy": 8,
+    "speed": 1500,
+    "clocks": {
+      "Kite": [
+        1800,
+        21840
+      ],
+      "Bell": [
+        -3300,
+        16640
+      ],
+      "Moth": [
+        650,
+        20730
+      ]
+    },
+    "nodes": {
+      "Kite": [
+        0,
+        0
+      ],
+      "Bell": [
+        1200,
+        0
+      ],
+      "Moth": [
+        0,
+        1200
+      ],
+      "Ice": [
+        1200,
+        1200
+      ]
+    },
+    "grid": [
+      300,
+      600,
+      900,
+      1200,
+      1500
+    ],
+    "delays": [
+      0,
+      160,
+      320,
+      480
+    ],
+    "tolerance": 12,
+    "packets": [
+      {
+        "id": "TX",
+        "source": "Kite",
+        "value": 10,
+        "peaks": [
+          11820,
+          12221,
+          12922
+        ]
+      },
+      {
+        "id": "B",
+        "source": "Bell",
+        "value": 12,
+        "peaks": [
+          8147,
+          8277,
+          8545,
+          8675,
+          9243,
+          9373
+        ]
+      },
+      {
+        "id": "M",
+        "source": "Moth",
+        "value": 12,
+        "peaks": [
+          11609,
+          12011,
+          12308,
+          12709,
+          12713,
+          13412
+        ]
+      },
+      {
+        "id": "MAP",
+        "source": "Moth",
+        "value": 9
+      },
+      {
+        "id": "ICE",
+        "source": "Bell",
+        "value": 8
+      },
+      {
+        "id": "LOG",
+        "source": "Kite",
+        "value": 7
+      }
+    ],
+    "windows": [
+      {
+        "id": "R1",
+        "sender": "Kite",
+        "receiver": "Bell",
+        "cost": 1,
+        "noise": 15,
+        "range": 6,
+        "turbulence": 10
+      },
+      {
+        "id": "R2",
+        "sender": "Bell",
+        "receiver": "Ice",
+        "cost": 2,
+        "noise": 17,
+        "range": 10,
+        "turbulence": 44
+      },
+      {
+        "id": "R3",
+        "sender": "Moth",
+        "receiver": "Ice",
+        "cost": 3,
+        "noise": 61,
+        "range": 20,
+        "turbulence": 23
+      },
+      {
+        "id": "R4",
+        "sender": "Bell",
+        "receiver": "Ice",
+        "cost": 2,
+        "noise": 32,
+        "range": 14,
+        "turbulence": 40
+      },
+      {
+        "id": "R5",
+        "sender": "Bell",
+        "receiver": "Ice",
+        "cost": 2,
+        "noise": 28,
+        "range": 14,
+        "turbulence": 36
+      }
+    ],
+    "sets": [
+      {
+        "id": "Trace",
+        "requires": [
+          "TX",
+          "B",
+          "M"
+        ],
+        "bonus": 38
+      },
+      {
+        "id": "Terrain",
+        "requires": [
+          "MAP",
+          "ICE"
+        ],
+        "bonus": 18
+      },
+      {
+        "id": "Provenance",
+        "requires": [
+          "TX",
+          "LOG"
+        ],
+        "bonus": 11
+      }
+    ]
+  },
+  "model": {
+    "kind": "logistic",
+    "w": [
+      5.069008873094163,
+      -3.988300141992359,
+      -1.65388632917357,
+      -2.5753844879578502
+    ],
+    "rangeScale": 25,
+    "version": "logistic-2",
+    "features": [
+      "bias",
+      "noise/100",
+      "turbulence/100",
+      "range/25"
+    ],
+    "baseRate": 0.6479166666666667,
+    "development": {
+      "constant": 0.2391500000000007,
+      "logistic": 0.1866266821862526,
+      "table": 0.19639912561946435
+    },
+    "fitBatches": "1-90",
+    "trainingRows": 1440,
+    "dataRevision": "f8461f219bd70092",
+    "command": "npm run build && npm run train",
+    "alternatives": {
+      "constant": {
+        "kind": "constant",
+        "constant": 0.6479166666666667
+      },
+      "logistic": {
+        "kind": "logistic",
+        "w": [
+          5.069008873094163,
+          -3.988300141992359,
+          -1.65388632917357,
+          -2.5753844879578502
+        ],
+        "rangeScale": 25
+      },
+      "table": {
+        "kind": "table",
+        "table": {
+          "0-0-1": 0.8768817204301075,
+          "3-0-0": 0.6496527777777777,
+          "1-2-2": 0.5041666666666667,
+          "2-2-1": 0.4675595238095238,
+          "2-0-1": 0.6702614379084968,
+          "1-0-1": 0.8579861111111112,
+          "3-2-2": 0.16244444444444445,
+          "3-2-0": 0.5133986928104575,
+          "1-0-2": 0.6833333333333333,
+          "1-1-0": 0.8295833333333335,
+          "3-0-2": 0.39971264367816095,
+          "2-1-1": 0.7361788617886179,
+          "0-0-2": 0.9055555555555557,
+          "0-1-2": 0.7256172839506173,
+          "3-1-2": 0.20407407407407407,
+          "0-0-0": 0.9436666666666668,
+          "3-1-0": 0.5883647798742139,
+          "1-1-2": 0.6142276422764228,
+          "1-2-0": 0.8404761904761906,
+          "1-0-0": 0.8961309523809524,
+          "2-2-0": 0.7314393939393941,
+          "2-0-2": 0.6040740740740741,
+          "3-2-1": 0.27902298850574714,
+          "3-1-1": 0.5268939393939394,
+          "0-2-1": 0.8608843537414966,
+          "2-1-0": 0.7236666666666668,
+          "0-2-2": 0.7441358024691359,
+          "0-1-0": 0.9055555555555557,
+          "2-1-2": 0.4918803418803419,
+          "1-2-1": 0.5950757575757576,
+          "2-0-0": 0.7770440251572328,
+          "2-2-2": 0.46623931623931625,
+          "1-1-1": 0.6806306306306307,
+          "0-1-1": 0.9017006802721089,
+          "3-0-1": 0.46073446327683615,
+          "0-2-0": 0.9295833333333334
+        },
+        "prior": 0.6479166666666667
+      }
+    }
+  },
+  "rulesVersion": 2,
+  "phase": "InTransit",
+  "holdings": {
+    "Kite": [
+      "TX",
+      "LOG"
+    ],
+    "Bell": [
+      "B",
+      "ICE"
+    ],
+    "Moth": [
+      "M",
+      "MAP"
+    ],
+    "Ice": []
+  },
+  "energy": 7,
+  "receipts": [],
+  "score": {
+    "base": 0,
+    "bonuses": [
+      {
+        "id": "Trace",
+        "points": 0,
+        "absent": [
+          "TX",
+          "B",
+          "M"
+        ]
+      },
+      {
+        "id": "Terrain",
+        "points": 0,
+        "absent": [
+          "MAP",
+          "ICE"
+        ]
+      },
+      {
+        "id": "Provenance",
+        "points": 0,
+        "absent": [
+          "TX",
+          "LOG"
+        ]
+      }
+    ],
+    "total": 0
+  },
+  "missing": [
+    {
+      "packet": "TX",
+      "heldBy": [
+        "Kite"
+      ],
+      "canStillReachIce": true
+    },
+    {
+      "packet": "B",
+      "heldBy": [
+        "Bell"
+      ],
+      "canStillReachIce": true
+    },
+    {
+      "packet": "M",
+      "heldBy": [
+        "Moth"
+      ],
+      "canStillReachIce": true
+    },
+    {
+      "packet": "MAP",
+      "heldBy": [
+        "Moth"
+      ],
+      "canStillReachIce": true
+    },
+    {
+      "packet": "ICE",
+      "heldBy": [
+        "Bell"
+      ],
+      "canStillReachIce": true
+    },
+    {
+      "packet": "LOG",
+      "heldBy": [
+        "Kite"
+      ],
+      "canStillReachIce": false
+    }
+  ],
+  "science": {
+    "readings": [],
+    "fits": [],
+    "verdict": "Insufficient",
+    "absent": [
+      "TX",
+      "B",
+      "M"
+    ],
+    "uncertainty": {
+      "x": null,
+      "y": null,
+      "delay": null
+    }
+  },
+  "trace": [
+    {
+      "version": 2,
+      "window": "R1",
+      "operator": "pilot",
+      "chosen": "TX",
+      "recommended": "TX",
+      "forecast": 0.9755717376517274,
+      "result": "pending",
+      "receiptVersion": null
+    }
+  ],
+  "events": [
+    {
+      "seq": 1,
+      "dive": "check-mybeqev5",
+      "version": 1,
+      "actor": "pilot",
+      "key": "launch",
+      "command": {
+        "key": "launch",
+        "version": 0,
+        "action": "launch"
+      },
+      "snapshot": {
+        "copies": {
+          "Kite": [
+            "TX",
+            "LOG"
+          ],
+          "Bell": [
+            "B",
+            "ICE"
+          ],
+          "Moth": [
+            "M",
+            "MAP"
+          ],
+          "Ice": []
+        },
+        "step": 0,
+        "energy": 8,
+        "phase": "Open",
+        "version": 1,
+        "pending": "",
+        "receipts": []
+      },
+      "catalogue": "b801b8ef56e7",
+      "model": "logistic-2",
+      "at": "2026-12-31T10:14:44.467Z"
+    },
+    {
+      "seq": 2,
+      "dive": "check-mybeqev5",
+      "version": 2,
+      "actor": "pilot",
+      "key": "send",
+      "command": {
+        "key": "send",
+        "version": 1,
+        "action": "send",
+        "packet": "TX"
+      },
+      "snapshot": {
+        "copies": {
+          "Kite": [
+            "TX",
+            "LOG"
+          ],
+          "Bell": [
+            "B",
+            "ICE"
+          ],
+          "Moth": [
+            "M",
+            "MAP"
+          ],
+          "Ice": []
+        },
+        "step": 0,
+        "energy": 7,
+        "phase": "InTransit",
+        "version": 2,
+        "pending": "TX",
+        "receipts": []
+      },
+      "catalogue": "b801b8ef56e7",
+      "model": "logistic-2",
+      "at": "2026-12-31T10:14:44.493Z"
+    }
+  ]
+}

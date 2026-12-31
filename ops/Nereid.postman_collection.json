@@ -1,11 +1,11 @@
 {
   "info": {
-    "name": "Nereid",
+    "name": "Nereid verification",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
     {
-      "name": "Sign in",
+      "name": "Sign in pilot",
       "request": {
         "method": "POST",
         "url": "{{base}}/login",
@@ -17,16 +17,26 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\"name\": \"{{role}}\", \"password\": \"{{password}}\"}"
+          "raw": "{\"name\": \"pilot\", \"password\": \"{{pilot_password}}\"}"
         }
       },
       "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"dive\",\"postman-\"+Date.now().toString(36));"
+            ]
+          }
+        },
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "if (pm.response.code === 201) pm.collectionVariables.set('token', pm.response.json().token);"
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"JWT issued\",()=>pm.expect(pm.response.json().token).to.be.a(\"string\")); pm.collectionVariables.set(\"token\", pm.response.json().token);"
             ]
           }
         }
@@ -47,10 +57,22 @@
             "value": "Bearer {{token}}"
           }
         ]
-      }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Model and windows\",()=>{pm.expect(pm.response.json().windows.length).to.be.within(4,12);pm.expect(pm.response.json().model.version).to.be.a(\"string\");});"
+            ]
+          }
+        }
+      ]
     },
     {
-      "name": "Dive",
+      "name": "Opening",
       "request": {
         "method": "GET",
         "url": "{{base}}/api/dive/{{dive}}",
@@ -64,7 +86,19 @@
             "value": "Bearer {{token}}"
           }
         ]
-      }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Ready v0\",()=>{pm.expect(pm.response.json().version).to.eql(0);pm.expect(pm.response.json().phase).to.eql(\"Ready\");});pm.collectionVariables.set(\"initialEnergy\",pm.response.json().energy);pm.collectionVariables.set(\"cost\",pm.response.json().window.cost);"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "Launch",
@@ -83,9 +117,21 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\"action\": \"launch\", \"version\": 0, \"key\": \"{{$guid}}\"}"
+          "raw": "{\"action\": \"launch\", \"version\": 0, \"key\": \"launch\"}"
         }
-      }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Open v1\",()=>pm.expect(pm.response.json().phase).to.eql(\"Open\"));"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "Advice",
@@ -102,7 +148,242 @@
             "value": "Bearer {{token}}"
           }
         ]
-      }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Legal actions\",()=>pm.expect(pm.response.json().choices.length).to.be.above(0));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Send TX",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/dive/{{dive}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"action\": \"send\", \"version\": 1, \"key\": \"send\", \"packet\": \"TX\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"InTransit energy charged\",()=>{let b=pm.response.json();pm.expect(b.version).to.eql(2);pm.expect(b.phase).to.eql(\"InTransit\");pm.expect(b.energy).to.eql(Number(pm.collectionVariables.get(\"initialEnergy\"))-Number(pm.collectionVariables.get(\"cost\")));});pm.collectionVariables.set(\"sendResponse\",JSON.stringify(pm.response.json()));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Retry identical send",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/dive/{{dive}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"action\": \"send\", \"version\": 1, \"key\": \"send\", \"packet\": \"TX\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Replay exact response\",()=>pm.expect(pm.response.json()).to.eql(JSON.parse(pm.collectionVariables.get(\"sendResponse\"))));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Conflicting wait",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/dive/{{dive}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"action\": \"wait\", \"version\": 2, \"key\": \"wait-conflict\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+              "pm.test(\"Conflict leaves state unchanged\",()=>pm.expect(pm.response.json().statusCode).to.eql(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sign in relay",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"relay\", \"password\": \"{{relay_password}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"JWT issued\",()=>pm.expect(pm.response.json().token).to.be.a(\"string\")); pm.collectionVariables.set(\"token\", pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Receive",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/dive/{{dive}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"action\": \"resolve\", \"version\": 2, \"key\": \"receipt\", \"outcome\": \"received\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Receipt once\",()=>{let b=pm.response.json();pm.expect(b.version).to.eql(3);pm.expect(b.energy).to.eql(Number(pm.collectionVariables.get(\"initialEnergy\"))-Number(pm.collectionVariables.get(\"cost\")));});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Retry receipt",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/dive/{{dive}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"action\": \"resolve\", \"version\": 2, \"key\": \"receipt\", \"outcome\": \"received\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Same version\",()=>pm.expect(pm.response.json().version).to.eql(3));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sign in scientist",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"scientist\", \"password\": \"{{scientist_password}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"JWT issued\",()=>pm.expect(pm.response.json().token).to.be.a(\"string\")); pm.collectionVariables.set(\"token\", pm.response.json().token);"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "Journal",
@@ -119,7 +400,48 @@
             "value": "Bearer {{token}}"
           }
         ]
-      }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Three accepted commands\",()=>pm.expect(pm.response.json().length).to.eql(3));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Historical pending",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/dive/{{dive}}?at=2",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Pending historical state\",()=>pm.expect(pm.response.json().phase).to.eql(\"InTransit\"));"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "Signal",
@@ -136,75 +458,19 @@
             "value": "Bearer {{token}}"
           }
         ]
-      }
-    },
-    {
-      "name": "Advice preview",
-      "request": {
-        "method": "GET",
-        "url": "{{base}}/api/dive/{{dive}}/advice?window=W8&p=0",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Insufficient evidence\",()=>pm.expect(pm.response.json().verdict).to.eql(\"Insufficient\"));"
+            ]
           }
-        ]
-      }
-    },
-    {
-      "name": "Decision tree",
-      "request": {
-        "method": "GET",
-        "url": "{{base}}/api/dive/{{dive}}/tree",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ]
-      }
-    },
-    {
-      "name": "Forecast comparison",
-      "request": {
-        "method": "GET",
-        "url": "{{base}}/api/dive/{{dive}}/compare",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ]
-      }
-    },
-    {
-      "name": "Analysis without M",
-      "request": {
-        "method": "GET",
-        "url": "{{base}}/api/dive/{{dive}}/analysis?omit=M",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ]
-      }
+        }
+      ]
     },
     {
       "name": "Evidence package",
@@ -221,7 +487,19 @@
             "value": "Bearer {{token}}"
           }
         ]
-      }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Audit identity\",()=>{let b=pm.response.json();pm.expect(b.version).to.eql(3);pm.expect(b.events.length).to.eql(3);pm.expect(b.model.version).to.be.a(\"string\");});"
+            ]
+          }
+        }
+      ]
     }
   ],
   "variable": [
@@ -230,16 +508,20 @@
       "value": "http://127.0.0.1:3000"
     },
     {
-      "key": "role",
-      "value": "pilot"
+      "key": "dive",
+      "value": "generated"
     },
     {
-      "key": "password",
+      "key": "pilot_password",
       "value": ""
     },
     {
-      "key": "dive",
-      "value": "postman"
+      "key": "relay_password",
+      "value": ""
+    },
+    {
+      "key": "scientist_password",
+      "value": ""
     },
     {
       "key": "token",

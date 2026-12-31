@@ -1,0 +1,29 @@
+{
+  "dive": "hearing-mybeqez1",
+  "version": 11,
+  "phase": "Published",
+  "energy": 0,
+  "score": 72,
+  "verdict": "Ambiguous",
+  "holdings": {
+    "Kite": [
+      "TX",
+      "LOG"
+    ],
+    "Bell": [
+      "B",
+      "ICE",
+      "TX"
+    ],
+    "Moth": [
+      "M",
+      "MAP"
+    ],
+    "Ice": [
+      "B",
+      "M",
+      "TX"
+    ]
+  },
+  "divergence": null
+}
