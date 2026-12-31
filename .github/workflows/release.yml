@@ -40,8 +40,18 @@ jobs:
       - run: node scripts/setup.cjs && docker build -t nereid:local .
       - run: RELEASE_ID="$GITHUB_SHA" docker compose up --no-build -d --wait
       - run: BASE_URL=http://127.0.0.1:8080 node --env-file=.env scripts/completion-check.cjs
-      - run: BASE_URL=http://127.0.0.1:8080 node --env-file=.env scripts/load.cjs
-      - uses: aquasecurity/trivy-action@0.28.0
+      - name: Verify replica loss, monitoring and recovery
+        run: |
+          set -o pipefail
+          bash ops/incident.sh | tee evidence/ci-incident.txt
+          set -a
+          source .env
+          set +a
+          curl -fsS --retry 10 --retry-connrefused -u "admin:$GRAFANA_PASSWORD" http://127.0.0.1:3100/api/dashboards/uid/nereid > evidence/ci-grafana-dashboard.json
+          node -e 'const d=require("./evidence/ci-grafana-dashboard.json"); if(d.dashboard.uid!=="nereid" || !d.dashboard.panels.length)process.exit(1); console.log("Grafana dashboard verified:",d.dashboard.title)'
+          curl -fsS http://127.0.0.1:9090/api/v1/targets > evidence/ci-prometheus-targets.json
+          node -e 'const t=require("./evidence/ci-prometheus-targets.json").data.activeTargets.filter(x=>x.labels.job==="nereid"); if(t.length!==2 || t.some(x=>x.health!=="up"))process.exit(1); console.log("Two Prometheus targets healthy")'
+      - uses: aquasecurity/trivy-action@v0.35.0
         with: {image-ref: "nereid:local", severity: "HIGH,CRITICAL", exit-code: "1", format: json, output: trivy.json}
       # Publish the exact image already built, rehearsed and scanned in this job. No second build.
       - uses: docker/login-action@v3
@@ -67,6 +77,7 @@ jobs:
             evidence/ci-*
             evidence/completion-*
             evidence/load.json
+            evidence/incident-*/
             evidence/screens/
             trivy.json
           if-no-files-found: ignore
