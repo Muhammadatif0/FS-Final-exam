@@ -1,4 +1,4 @@
-> See OPERATIONS.md for the current launch, test and evidence commands and docs/241929_Report.pdf for status.
+> See OPERATIONS.md for the current launch, test and evidence commands and 241929_Report.pdf for status.
 
 # NEREID | CS-301L
 
@@ -81,3 +81,6 @@ Set BASE_URL to http://127.0.0.1:8080 using export BASE_URL=http://127.0.0.1:808
 Retain .github when importing the repository. GitHub Actions uses GHCR on main. Use a private repository with package publishing permission. Configure the mission environment with approvals and an isolated trusted Linux runner labelled nereid with Docker Compose, curl and registry pull access. RELEASE_DIR points to a private directory outside the checkout with a separately generated .env. Set ENABLE_RELEASE to yes only on the intended repository. The script uses the nereid Compose project and the local ports above.
 
 Use an isolated lab environment. Exclude private credentials, access tokens, development databases and dependency folders from submissions.
+
+## Completion follow-up
+Read [completion audit](docs/COMPLETION.md), [operations](OPERATIONS.md), and [PR draft](docs/PR_DRAFT.md). The source archive includes inherited reports separately from freshly generated completion evidence. The latest branch/tag is recorded in RELEASE_RECORD.md. Remote review/deployment is not claimed.

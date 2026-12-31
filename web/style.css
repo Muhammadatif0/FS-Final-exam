@@ -238,3 +238,70 @@ table {
     border: 0;
   }
 }
+
+/* The diagram uses visible connector lines and actual branch controls, not a list alone. */
+.decision-diagram {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  align-items: center;
+  padding: 0.75rem;
+  background: #0c2435;
+  border-radius: 12px;
+}
+.diagram-root {
+  border: 1px solid #7de3d1;
+  border-radius: 8px;
+  padding: 0.45rem 0.7rem;
+  text-align: center;
+}
+.diagram-fork {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  padding: 1.25rem 0.4rem;
+  position: relative;
+  width: 100%;
+}
+.diagram-fork::before,
+.diagram-fork::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  height: 0.7rem;
+  border-left: 2px solid #7de3d1;
+}
+.diagram-fork::before {
+  top: 0;
+}
+.diagram-fork::after {
+  bottom: 0;
+}
+.diagram-fork > * {
+  position: relative;
+}
+.diagram-fork > *::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -0.72rem;
+  height: 0.72rem;
+  border-left: 1px solid #7de3d1;
+}
+.diagram-leaf {
+  padding: 0.45rem;
+  border: 1px solid #48617a;
+  border-radius: 8px;
+  font-size: 0.85rem;
+}
+
+.diagram-fork {
+  background-image: linear-gradient(#7de3d1, #7de3d1);
+  background-position: center 0.55rem;
+  background-repeat: no-repeat;
+  background-size: 72% 1px;
+}
+.diagram-fork:last-child::after {
+  display: none;
+}

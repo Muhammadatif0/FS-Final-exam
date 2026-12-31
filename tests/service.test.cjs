@@ -134,4 +134,36 @@ describe("service", { skip: !url && "TEST_DATABASE_URL not set" }, () => {
       await b.end();
     }
   });
+  test(
+    "real Redis replies to PING and service records cache hits",
+    { skip: !process.env.TEST_REDIS_URL },
+    async () => {
+      const { createClient } = require("redis");
+      const cache = createClient({
+        url: process.env.TEST_REDIS_URL,
+        socket: { reconnectStrategy: false },
+      });
+      try {
+        await cache.connect();
+        assert.equal(await cache.ping(), "PONG");
+        const path = "api/dive/" + dive();
+        await call(path, pilot, launch("warm"));
+        const hit = async () => {
+          const text = await (await fetch(base + "/metrics")).text();
+          return Number(
+            text.match(/nereid_cache_reads_total\{result="hit"\} (\d+)/)?.[1] ||
+              0,
+          );
+        };
+        const before = await hit();
+        await call(path, pilot);
+        await call(path, pilot);
+        assert.ok((await hit()) > before);
+        await call(path, pilot, { action: "wait", version: 1, key: "next" });
+        assert.equal((await call(path, pilot)).body.version, 2);
+      } finally {
+        if (cache.isOpen) await cache.quit();
+      }
+    },
+  );
 });

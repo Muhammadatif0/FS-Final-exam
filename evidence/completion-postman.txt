@@ -1,0 +1,105 @@
+(node:27) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(Use `node --trace-deprecation ...` to show where the warning was created)
+newman
+
+Nereid verification
+
+→ Sign in pilot
+  POST http://127.0.0.1:3201/login [201 Created, 530B, 148ms]
+  ✓  HTTP 201
+  ✓  JWT issued
+
+→ Manifest
+  GET http://127.0.0.1:3201/api/mission [200 OK, 4kB, 8ms]
+  ✓  HTTP 200
+  ✓  Model and windows
+
+→ Opening
+  GET http://127.0.0.1:3201/api/dive/postman-mybernkl [200 OK, 3.28kB, 36ms]
+  ✓  HTTP 200
+  ✓  Ready v0
+
+→ Launch
+  POST http://127.0.0.1:3201/api/dive/postman-mybernkl [201 Created, 3.29kB, 27ms]
+  ✓  HTTP 201
+  ✓  Open v1
+
+→ Advice
+  GET http://127.0.0.1:3201/api/dive/postman-mybernkl/advice [200 OK, 1.07kB, 526ms]
+  ✓  HTTP 200
+  ✓  Legal actions
+
+→ Send TX
+  POST http://127.0.0.1:3201/api/dive/postman-mybernkl [201 Created, 3.29kB, 24ms]
+  ✓  HTTP 201
+  ✓  InTransit energy charged
+
+→ Retry identical send
+  POST http://127.0.0.1:3201/api/dive/postman-mybernkl [201 Created, 3.29kB, 7ms]
+  ✓  HTTP 201
+  ✓  Replay exact response
+
+→ Conflicting wait
+  POST http://127.0.0.1:3201/api/dive/postman-mybernkl [409 Conflict, 437B, 10ms]
+  ✓  HTTP 409
+  ✓  Conflict leaves state unchanged
+
+→ Sign in relay
+  POST http://127.0.0.1:3201/login [201 Created, 530B, 120ms]
+  ✓  HTTP 201
+  ✓  JWT issued
+
+→ Receive
+  POST http://127.0.0.1:3201/api/dive/postman-mybernkl [201 Created, 3.35kB, 11ms]
+  ✓  HTTP 201
+  ✓  Receipt once
+
+→ Retry receipt
+  POST http://127.0.0.1:3201/api/dive/postman-mybernkl [201 Created, 3.35kB, 9ms]
+  ✓  HTTP 201
+  ✓  Same version
+
+→ Sign in scientist
+  POST http://127.0.0.1:3201/login [201 Created, 539B, 104ms]
+  ✓  HTTP 201
+  ✓  JWT issued
+
+→ Journal
+  GET http://127.0.0.1:3201/api/dive/postman-mybernkl/events [200 OK, 1.55kB, 6ms]
+  ✓  HTTP 200
+  ✓  Three accepted commands
+
+→ Historical pending
+  GET http://127.0.0.1:3201/api/dive/postman-mybernkl?at=2 [200 OK, 3.28kB, 4ms]
+  ✓  HTTP 200
+  ✓  Pending historical state
+
+→ Signal
+  GET http://127.0.0.1:3201/api/dive/postman-mybernkl/analysis [200 OK, 431B, 4ms]
+  ✓  HTTP 200
+  ✓  Insufficient evidence
+
+→ Evidence package
+  GET http://127.0.0.1:3201/api/dive/postman-mybernkl/package [200 OK, 6.19kB, 236ms]
+  ✓  HTTP 200
+  ✓  Audit identity
+
+┌─────────────────────────┬───────────────────┬───────────────────┐
+│                         │          executed │            failed │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│              iterations │                 1 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│                requests │                16 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│            test-scripts │                16 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│      prerequest-scripts │                 1 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│              assertions │                32 │                 0 │
+├─────────────────────────┴───────────────────┴───────────────────┤
+│ total run duration: 1732ms                                      │
+├─────────────────────────────────────────────────────────────────┤
+│ total data received: 33.39kB (approx)                           │
+├─────────────────────────────────────────────────────────────────┤
+│ average response time: 80ms [min: 4ms, max: 526ms, s.d.: 132ms] │
+└─────────────────────────────────────────────────────────────────┘

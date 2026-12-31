@@ -6,7 +6,12 @@ const pack = JSON.parse(fs.readFileSync(process.argv[2]));
 const at = Number(process.argv[3] ?? pack.events.length);
 if (!Number.isInteger(at) || at < 0 || at > pack.events.length)
   throw Error("Unknown version");
-const frozen = { manifest: pack.manifest, model: pack.model };
+const frozen = {
+  manifest: pack.manifest,
+  model: pack.model,
+  rulesVersion: pack.rulesVersion ?? 1,
+  release: pack.release,
+};
 let state = opening(frozen);
 let divergence = null;
 for (const e of pack.events.slice(0, at)) {

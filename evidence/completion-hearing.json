@@ -1,0 +1,12 @@
+{
+  "dive": "mirror-hearing",
+  "version": 11,
+  "release": "completion-hearing",
+  "score": 72,
+  "verdict": "Ambiguous",
+  "fitCount": 2,
+  "independentBrowserProcesses": 2,
+  "extraReceiverBefore": "Proposed extra receiver (prediction, not evidence)\nx\n300\n600\n900\n1200\n1500\ny\n300\n600\n900\n1200\n1500\n\n#1 predicts 11032.5, 11432.7, 12132.3 ms\n\n#2 predicts 11328.5, 11728.7, 12428.3 ms",
+  "extraReceiverAfter": "Proposed extra receiver (prediction, not evidence)\nx\n300\n600\n900\n1200\n1500\ny\n300\n600\n900\n1200\n1500\n\n#1 predicts 11198.1, 11598.3, 12297.9 ms\n\n#2 predicts 11328.5, 11728.7, 12428.3 ms",
+  "observationsMatch": true
+}

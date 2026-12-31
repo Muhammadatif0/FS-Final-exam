@@ -1,0 +1,24 @@
+{
+  "dive": "check-mybeqev5",
+  "version": 2,
+  "phase": "InTransit",
+  "energy": 7,
+  "score": 0,
+  "verdict": "Insufficient",
+  "holdings": {
+    "Kite": [
+      "TX",
+      "LOG"
+    ],
+    "Bell": [
+      "B",
+      "ICE"
+    ],
+    "Moth": [
+      "M",
+      "MAP"
+    ],
+    "Ice": []
+  },
+  "divergence": null
+}

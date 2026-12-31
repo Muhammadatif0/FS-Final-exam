@@ -13,6 +13,7 @@ import {
   Injectable,
   ExecutionContext,
   BadRequestException,
+  ConflictException,
   UnauthorizedException,
   ValidationPipe,
   Header,
@@ -199,6 +200,10 @@ class ConsoleApi {
   ) {
     const { state, frozen } = await this.ledger.at(id, version(query.at));
     const o = preview(frozen, query);
+    if (state.phase === "InTransit")
+      throw new ConflictException(
+        "Receipt pending; no new pilot action is legal",
+      );
     return {
       version: state.version,
       preview: !!(o.force || o.remove),
@@ -212,13 +217,22 @@ class ConsoleApi {
     const { state, frozen } = await this.ledger.at(id, version(query.at));
     return {
       version: state.version,
-      ...tree(state, 2, preview(frozen, query)),
+      ...tree(
+        state,
+        state.phase === "InTransit" ? 0 : 2,
+        preview(frozen, query),
+      ),
     };
   }
   /* First state on this dive's path where the constant and chosen forecasts disagree. */
-  @Get("dive/:id/compare") async compare(@Param("id") id: string) {
-    const { state, frozen } = await this.ledger.at(id);
-    const events = await this.ledger.events(id);
+  @Get("dive/:id/compare") async compare(
+    @Param("id") id: string,
+    @Query("at") at?: string,
+  ) {
+    const { state, frozen } = await this.ledger.at(id, version(at));
+    const events = (await this.ledger.events(id)).filter(
+      (e) => e.version <= state.version,
+    );
     const constant: Model = {
       version: "constant",
       kind: "constant",
@@ -296,16 +310,18 @@ class ConsoleApi {
         const last = trace.at(-1)!;
         last.result = e.command.outcome!;
         last.receiptVersion = e.version;
+        Object.assign(last, { receiptActor: e.actor, receiptKey: e.key });
       }
       before = e.snapshot;
     }
     return {
       dive: id,
       version: state.version,
-      release: process.env.RELEASE_ID || "local",
+      release: frozen.release ?? "legacy-unrecorded",
       catalogue: digest(frozen.manifest),
       manifest: frozen.manifest,
       model: frozen.model,
+      rulesVersion: frozen.rulesVersion ?? 1,
       phase: state.phase,
       holdings: state.copies,
       energy: state.energy,

@@ -1,0 +1,31 @@
+{
+  "dive": "first-dive",
+  "version": 20,
+  "phase": "Published",
+  "energy": 0,
+  "score": 107,
+  "verdict": "Delayed",
+  "holdings": {
+    "Kite": [
+      "TX",
+      "LOG"
+    ],
+    "Bell": [
+      "B",
+      "ICE",
+      "TX"
+    ],
+    "Moth": [
+      "M",
+      "MAP"
+    ],
+    "Ice": [
+      "B",
+      "M",
+      "TX",
+      "MAP",
+      "ICE"
+    ]
+  },
+  "divergence": null
+}

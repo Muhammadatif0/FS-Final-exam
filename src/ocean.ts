@@ -48,33 +48,64 @@ export const digest = (v: unknown) =>
   createHash("sha256").update(JSON.stringify(v)).digest("hex").slice(0, 12);
 
 export function validate(m: Mission) {
-  const fail = (why: string) => {
+  const fail = (why: string): never => {
     throw new Error("Invalid manifest: " + why);
   };
-  const int = (v: unknown) => Number.isInteger(v) && (v as number) >= 0;
-  const unique = (ids: string[]) => new Set(ids).size === ids.length;
-  const nodes = Object.keys(m.nodes || {});
+  const int = (v: unknown) => Number.isSafeInteger(v) && (v as number) >= 0;
+  const finite = (v: unknown) => typeof v === "number" && Number.isFinite(v);
+  const unique = (ids: unknown[]) => new Set(ids).size === ids.length;
+  const id = (v: unknown) =>
+    typeof v === "string" && /^[A-Za-z0-9_-]{1,20}$/.test(v);
+  const records = (v: unknown): v is Record<string, unknown> =>
+    !!v && typeof v === "object" && !Array.isArray(v);
+  const arrays = (v: unknown): v is number[] =>
+    Array.isArray(v) && v.length > 0 && v.every(finite);
+  if (!records(m) || typeof m.name !== "string" || !m.name.trim()) fail("name");
+  if (!records(m.nodes)) fail("nodes");
+  const nodes = Object.keys(m.nodes);
   if (
-    ["Kite", "Bell", "Moth", "Ice"].some((n) => !nodes.includes(n)) ||
-    nodes.length !== 4
+    nodes.length !== 4 ||
+    ["Kite", "Bell", "Moth", "Ice"].some((n) => !nodes.includes(n))
   )
     fail("expected nodes Kite, Bell, Moth, Ice");
+  for (const n of nodes)
+    if (!arrays(m.nodes[n]) || m.nodes[n].length !== 2)
+      fail("coordinates " + n);
   if (!int(m.energy) || m.energy > 24) fail("energy must be an integer 0..24");
-  if (m.packets.length > 6 || !unique(m.packets.map((p) => p.id)))
+  if (
+    !Array.isArray(m.packets) ||
+    m.packets.length < 1 ||
+    m.packets.length > 6 ||
+    m.packets.some(
+      (p) => !records(p) || !id(p.id) || p.id === "WAIT" || p.id === "END",
+    ) ||
+    !unique(m.packets.map((p) => p.id))
+  )
     fail("packet identifiers");
+  const sources: Record<string, string> = { TX: "Kite", B: "Bell", M: "Moth" };
   for (const p of m.packets) {
     if (!nodes.includes(p.source) || !int(p.value)) fail("packet " + p.id);
     if (
-      p.peaks &&
-      p.peaks.some(
-        (t, i) => !Number.isFinite(t) || (i > 0 && t <= p.peaks![i - 1]),
-      )
+      Object.hasOwn(sources, p.id) &&
+      (p.source !== sources[p.id] ||
+        !arrays(p.peaks) ||
+        (p.id === "TX" ? p.peaks.length !== 3 : p.peaks.length < 3))
+    )
+      fail("recording " + p.id);
+    if (
+      p.peaks !== undefined &&
+      (!arrays(p.peaks) ||
+        p.peaks.some((t, i) => i > 0 && t <= p.peaks![i - 1]))
     )
       fail("peaks must be increasing in " + p.id);
+    if (p.peaks !== undefined && p.source === "Ice")
+      fail("recording requires a recorder clock");
   }
   if (
+    !Array.isArray(m.windows) ||
     m.windows.length < 4 ||
     m.windows.length > 12 ||
+    m.windows.some((w) => !records(w) || !id(w.id)) ||
     !unique(m.windows.map((w) => w.id))
   )
     fail("window count or identifiers");
@@ -84,26 +115,42 @@ export function validate(m: Mission) {
       !nodes.includes(w.receiver) ||
       w.sender === w.receiver ||
       !int(w.cost) ||
-      ![w.noise, w.turbulence, w.range].every(
-        (v) => Number.isFinite(v) && v >= 0,
-      )
+      ![w.noise, w.turbulence].every((v) => finite(v) && v >= 0 && v <= 100) ||
+      !finite(w.range) ||
+      w.range < 0
     )
       fail("window " + w.id);
+  if (
+    !Array.isArray(m.sets) ||
+    m.sets.some((s) => !records(s) || !id(s.id)) ||
+    !unique(m.sets.map((s) => s.id))
+  )
+    fail("collection identifiers");
   for (const s of m.sets)
     if (
       !int(s.bonus) ||
+      !Array.isArray(s.requires) ||
+      !s.requires.length ||
+      !unique(s.requires) ||
       !s.requires.every((r) => m.packets.some((p) => p.id === r))
     )
       fail("collection " + s.id);
+  if (!records(m.clocks)) fail("clock anchors");
   for (const n of ["Kite", "Bell", "Moth"]) {
     const c = m.clocks[n];
-    if (!c || c.length !== 2 || !(c[1] > c[0])) fail("clock anchors " + n);
+    if (!arrays(c) || c.length !== 2 || !(c[1] > c[0]))
+      fail("clock anchors " + n);
   }
   if (
-    !(m.speed > 0) ||
-    !(m.tolerance >= 0) ||
-    !m.grid.length ||
-    !m.delays.length
+    !finite(m.speed) ||
+    m.speed <= 0 ||
+    !finite(m.tolerance) ||
+    m.tolerance < 0 ||
+    !arrays(m.grid) ||
+    !unique(m.grid) ||
+    !arrays(m.delays) ||
+    !unique(m.delays) ||
+    m.delays.some((d) => d < 0)
   )
     fail("acoustic settings");
   return m;

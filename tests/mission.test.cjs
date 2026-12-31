@@ -125,3 +125,102 @@ test("lost packet with no later path is reported", () => {
   s = { ...s, step: o.mission.windows.length };
   assert.ok(missing(s).every((m) => !m.canStillReachIce));
 });
+
+test("accepted send debits energy immediately and receipt never debits twice", () => {
+  const pending = run([launch, send("TX")]);
+  assert.equal(pending.energy, 16);
+  assert.equal(pending.phase, "InTransit");
+  assert.equal(pending.step, 0);
+  assert.ok(!pending.copies.Bell.includes("TX"));
+  assert.equal(
+    decide(
+      pending,
+      { action: "resolve", outcome: "received", version: 2 },
+      "relay",
+    ).energy,
+    16,
+  );
+  assert.equal(
+    decide(pending, { action: "resolve", outcome: "lost", version: 2 }, "relay")
+      .energy,
+    16,
+  );
+});
+test("legacy opening rules retain receipt-time debit for replay", () => {
+  const frozen = { manifest: o.mission, model: o.model };
+  const start = decide(
+    opening(frozen),
+    { action: "launch", version: 0 },
+    "pilot",
+    frozen,
+  );
+  const send = decide(
+    start,
+    { action: "send", packet: "TX", version: 1 },
+    "pilot",
+    frozen,
+  );
+  assert.equal(send.energy, 17);
+  assert.equal(
+    decide(
+      send,
+      { action: "resolve", outcome: "lost", version: 2 },
+      "relay",
+      frozen,
+    ).energy,
+    16,
+  );
+});
+test("manifest rejects malformed identifiers, readings, geometry, anchors and duplicate collection members", () => {
+  const checks = [
+    (m) => {
+      m.windows[0].id = "";
+    },
+    (m) => {
+      m.windows[0].noise = 101;
+    },
+    (m) => {
+      m.windows[0].turbulence = -1;
+    },
+    (m) => {
+      m.packets[0].id = "WAIT";
+    },
+    (m) => {
+      m.sets[0].requires.push("TX");
+    },
+    (m) => {
+      m.sets[1].id = m.sets[0].id;
+    },
+    (m) => {
+      m.nodes.Kite = [0, Infinity];
+    },
+    (m) => {
+      m.clocks.Bell = [0, Infinity];
+    },
+    (m) => {
+      m.grid = [NaN];
+    },
+    (m) => {
+      m.delays = [-1];
+    },
+    (m) => {
+      m.packets[0].peaks = [1, 2];
+    },
+    (m) => {
+      m.packets[1].source = "Ice";
+    },
+    (m) => {
+      m.windows = null;
+    },
+    (m) => {
+      m.speed = Infinity;
+    },
+  ];
+  for (const mutate of checks) {
+    const m = structuredClone(o.mission);
+    mutate(m);
+    assert.throws(() => o.validate(m), /Invalid manifest/);
+  }
+  assert.equal(o.validate(structuredClone(o.mission)).name, o.mission.name);
+  assert.equal(o.validate(require("../data/mirror.json")).name, "Mirror Basin");
+});

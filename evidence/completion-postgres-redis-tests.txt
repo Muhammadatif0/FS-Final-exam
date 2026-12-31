@@ -1,0 +1,20 @@
+▶ service
+  ✔ 401 without a token (7.496463ms)
+  ✔ 403 for the wrong role (26.7123ms)
+  ✔ 400 for unknown fields and malformed JSON (9.511237ms)
+  ✔ identical retry returns the original response once (120.088684ms)
+  ✔ reused key with a different meaning is 409 (26.235921ms)
+  ✔ two commands on one version: exactly one wins, even with no prior row (31.748405ms)
+  ✔ history and live reads do not share a cache entry (34.641746ms)
+  ✔ previews leave the journal unchanged (385.039296ms)
+  ✔ journal refuses edits and the row lock waits are bounded (372.482827ms)
+  ✔ real Redis replies to PING and service records cache hits (409.715206ms)
+✔ service (4907.909616ms)
+ℹ tests 10
+ℹ suites 1
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5188.547992

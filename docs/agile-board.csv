@@ -1,0 +1,11 @@
+ID,Story,Acceptance criteria,Owner,Depends on,State
+N-101,As pilot I commit energy on send,Pending energy decreased and same receipt replay preserved,Candidate,Baseline,Local verified
+N-102,As engineer I reject invalid dives,14 invalid examples rejected without partial state,Candidate,N-101,Local verified
+N-103,As pilot I inspect decision branches,Visual two-window tree and no journal mutation,Candidate,N-102,Local verified
+N-104,As operator I recover interrupted send,Abort response after acceptance and exact retry once,Candidate,N-101,Local verified
+N-105,As scientist I defend publication,Two independent browser processes agree on selected version score and fits,Candidate,N-103,Local verified
+N-106,As engineer I verify API and restore,Newman integration and separate restored PostgreSQL instance replay,Candidate,N-101,Local verified
+N-107,As engineer I reproduce release,Fresh source build and changed input with original publication preserved,Candidate,N-102,Local verified
+N-108,As operator I run distributed exercise,Compose healthy then stopped replica alert firing and restored traffic,Candidate,N-106,Target execution pending
+N-109,As release manager I promote exact image,Protected PR checked image digest and staging/exam approvals,Candidate,N-108,Remote execution pending
+N-110,As designer I incorporate independent feedback,Actual independent user observation and resulting reviewed change,Candidate,N-105,Human observation pending

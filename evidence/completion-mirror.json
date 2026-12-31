@@ -1,0 +1,73 @@
+{
+  "release": "completion-local",
+  "manifest": "Mirror Basin",
+  "openingEnergy": 8,
+  "model": "logistic-2",
+  "parity": [
+    {
+      "id": "R1",
+      "noise": 15,
+      "turbulence": 10,
+      "range": 6,
+      "api": 0.9755717376517274,
+      "offline": 0.9755717376517274,
+      "difference": 0
+    },
+    {
+      "id": "R2",
+      "noise": 17,
+      "turbulence": 44,
+      "range": 10,
+      "api": 0.9329638275437916,
+      "offline": 0.9329638275437918,
+      "difference": 2.220446049250313e-16
+    },
+    {
+      "id": "R3",
+      "noise": 61,
+      "turbulence": 23,
+      "range": 20,
+      "api": 0.548706141959811,
+      "offline": 0.548706141959811,
+      "difference": 0
+    },
+    {
+      "id": "R4",
+      "noise": 32,
+      "turbulence": 40,
+      "range": 14,
+      "api": 0.8440903653845537,
+      "offline": 0.8440903653845537,
+      "difference": 0
+    },
+    {
+      "id": "R5",
+      "noise": 28,
+      "turbulence": 36,
+      "range": 14,
+      "api": 0.8715429390512921,
+      "offline": 0.8715429390512921,
+      "difference": 0
+    }
+  ],
+  "maximumDifference": 2.220446049250313e-16,
+  "flightRecorder": {
+    "dive": "check-mybeqev5",
+    "pendingVersion": 2,
+    "pendingEnergy": 7,
+    "phase": "InTransit",
+    "available": [],
+    "score": 0,
+    "currentVersion": 3,
+    "identicalReceiptReplay": true,
+    "journalCount": 3
+  },
+  "publication": {
+    "dive": "hearing-mybeqez1",
+    "version": 11,
+    "score": 72,
+    "verdict": "Ambiguous",
+    "energy": 0,
+    "fitCount": 2
+  }
+}

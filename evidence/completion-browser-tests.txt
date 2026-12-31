@@ -1,0 +1,16 @@
+▶ browser
+  ✔ pilot sends and relay resolves; other session updates within 10 s (7147.646321ms)
+  ✔ direct link to a historical version disables commands (1515.720209ms)
+  ✔ scientist reads evidence and the journal (4605.380645ms)
+  ✔ interrupted response: committed send survives lost response and identical UI retry (5996.595679ms)
+  ✔ two-window diagram branches are inspectable and never commit (3450.720362ms)
+✔ browser (24611.91012ms)
+✔ Mirror coordinate grid, extra receiver and second browser publication hearing (3383.358194ms)
+ℹ tests 6
+ℹ suites 1
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 28610.162419
